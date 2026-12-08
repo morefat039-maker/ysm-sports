@@ -546,7 +546,7 @@ function chanParts(ch){const m=ch.match(/bein\s*sports?\s*(\d+)/i);if(m)return {
 async function drawYsm(rows){
  const HEAD=150,LH=46,RH=86,GAP=10,FOOT=90;
  const lgs=[...new Set(rows.map(r=>r.cid))];
- const RHy=r=>{const L=rowLines(r);return RH+(L&&L.length>1?(L.length-1)*34:0)};const h=HEAD+lgs.length*(LH+GAP)+rows.reduce((a,r)=>a+RHy(r),0)+FOOT;
+ const RHy=r=>{const L=null;return RH+(L&&L.length>1?(L.length-1)*34:0)};const h=HEAD+lgs.length*(LH+GAP)+rows.reduce((a,r)=>a+RHy(r),0)+FOOT;
  const sc=Math.min(2,Math.sqrt(14e6/(W*h)));
  const c2=$('cv2');c2.width=Math.round(W*sc);c2.height=Math.round(h*sc);const x=c2.getContext('2d');x.scale(sc,sc);
  bgFor(x,h);
@@ -570,7 +570,7 @@ async function drawYsm(rows){
   txtAt(x,ct,36+pw/2,y+LH/2+1,20,{w:700,max:pw-16});
   y+=LH+GAP;
   rs.forEach(r=>{
-   x.save();x.fillStyle='rgba(0,0,0,.3)';x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;const rh=RHy(r),L=rowLines(r);x.beginPath();x.roundRect(36,y,1008,rh-10,14);x.fill();x.stroke();x.restore();
+   x.save();x.fillStyle='rgba(0,0,0,.3)';x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;const rh=RHy(r),L=null;x.beginPath();x.roundRect(36,y,1008,rh-10,14);x.fill();x.stroke();x.restore();
    const cy1=y+27,cy2=y+59;
    if(r.hl){const [w,hh]=fit(r.hl,36,36);x.drawImage(r.hl,1016-w/2,cy1-hh/2,w,hh);}
    txtAt(x,r.hn,990,cy1+1,26,{al:'right',max:290});
