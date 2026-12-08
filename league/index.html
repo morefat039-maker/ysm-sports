@@ -94,7 +94,7 @@ const TABS=[['m','المباريات'],['t','الترتيب'],['goals','الهد
 const qp=new URLSearchParams(location.search);
 let id=+qp.get('id')||IDS[0],tab=['m','t','goals','assists','cs'].includes(qp.get('tab'))?qp.get('tab'):'m',sub='f';
 let T={},S={},M={},names={};
-const logo=(i,v)=>TIMG+(v||1)+'/Competitors/'+i;
+const __DASH='ـــــــ',__isr=c=>!!c&&(c.countryId===6||/(\u0645\u0643\u0627\u0628\u064a|\u0645\u0627\u0643\u0627\u0628\u064a|\u0647\u0628\u0648\u0639\u064a\u0644|\u0647\u0627\u0628\u0648\u0639\u064a\u0644|\u0628\u064a\u062a\u0627\u0631|\u0628\u0646\u064a \u064a\u0647\u0648\u062f\u0627|\u0639\u064a\u0631\u0648\u0646\u064a|\u062a\u0644 \u0623\u0628\u064a\u0628|\u062a\u0644 \u0627\u0628\u064a\u0628|Maccabi|Hapoel|Beitar|Bnei Yehuda|Ironi)/i.test(c.name||''));const logo=(i,v)=>TIMG+(v||1)+'/Competitors/'+i;
 function go(i,t){id=i;if(t)tab=t;history.pushState(null,'','?id='+id+'&tab='+tab);paint();load()}
 addEventListener('popstate',()=>{const qp=new URLSearchParams(location.search);id=+qp.get('id')||IDS[0];const nt=qp.get('tab');tab=['m','t','goals','assists','cs'].includes(nt)?nt:'m';paint();load()});
 function paint(){
@@ -111,7 +111,7 @@ function mrow(g){
   const d=new Date(g.startTime);
   const tm=d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
   const mid=started?`<b>${hc.score} - ${ac.score}</b><small>${esc(g.statusText||'')}</small>`:`<b>${tm}</b><small>${esc(g.statusText||'')}</small>`;
-  const row=`<div class="m"><div class="tn"><img src="${logo(hc.id,hc.imageVersion)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(hc.name)}</span></div><div class="sc">${mid}</div><div class="tn a"><img src="${logo(ac.id,ac.imageVersion)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(ac.name)}</span></div></div>`;
+  const row=`<div class="m"><div class="tn"><img src="${__isr(hc)?'':logo(hc.id,hc.imageVersion)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(__isr(hc)?__DASH:hc.name)}</span></div><div class="sc">${mid}</div><div class="tn a"><img src="${__isr(ac)?'':logo(ac.id,ac.imageVersion)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(__isr(ac)?__DASH:ac.name)}</span></div></div>`;
   if(g.statusGroup>=4)return `<div class="mwrap fin" onclick="tgl(this,${g.id})">${row}<div class="scr"></div></div>`;
   return `<div class="mwrap">${row}</div>`;
 }
@@ -168,7 +168,7 @@ async function load(){
   try{
     const s=await fetch(SD+Q+id).then(x=>x.json());
     const ARL=['أ','ب','ج','د','هـ','و','ز','ح'];
-    const mapRows=arr=>arr.map((rw,i)=>({pos:rw.position||i+1,tid:rw.competitor.id,iv:rw.competitor.imageVersion,team:rw.competitor.name,p:rw.gamePlayed,w:rw.gamesWon,d:rw.gamesEven,l:rw.gamesLost,gf:rw.for,ga:rw.against,pts:rw.points}));
+    const mapRows=arr=>arr.map((rw,i)=>({pos:rw.position||i+1,tid:__isr(rw.competitor)?'x':rw.competitor.id,iv:rw.competitor.imageVersion,team:__isr(rw.competitor)?__DASH:rw.competitor.name,p:rw.gamePlayed,w:rw.gamesWon,d:rw.gamesEven,l:rw.gamesLost,gf:rw.for,ga:rw.against,pts:rw.points}));
     const groups=[];
     (s.standings||[]).filter(st=>st.rows&&st.rows.length).forEach(st=>{
       const gs=[];let cur=null;

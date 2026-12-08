@@ -9,14 +9,14 @@ module.exports = async (req, res) => {
   const out = await Promise.all(IDS.map(async id => {
     try {
       const j = JSON.parse(await get(BASE + id));
-      const teams = {}; (j.competitors || []).forEach(c => { teams[c.id] = { name: c.name, iv: c.imageVersion || 1 }; });
+      const teams = {}; (j.competitors || []).forEach(c => { teams[c.id] = (c.countryId === 6 || /(\u0645\u0643\u0627\u0628\u064a|\u0645\u0627\u0643\u0627\u0628\u064a|\u0647\u0628\u0648\u0639\u064a\u0644|\u0647\u0627\u0628\u0648\u0639\u064a\u0644|\u0628\u064a\u062a\u0627\u0631|\u0628\u0646\u064a \u064a\u0647\u0648\u062f\u0627|\u0639\u064a\u0631\u0648\u0646\u064a|\u062a\u0644 \u0623\u0628\u064a\u0628|\u062a\u0644 \u0627\u0628\u064a\u0628|Maccabi|Hapoel|Beitar|Bnei Yehuda|Ironi)/i.test(c.name||'')) ? { name: 'ـــــــ', iv: 1, hide: true } : { name: c.name, iv: c.imageVersion || 1 }; });
       const tabs = (j.stats && j.stats.athletesStats && j.stats.athletesStats.tables) || [];
       const res2 = { id, name: ((j.competitions || [])[0] || {}).name || '' };
       for (const [k, nm] of Object.entries(KINDS)) {
         const t = tabs.find(x => x.name === nm);
         res2[k] = t ? t.rows.filter(r => r.stats && r.stats[0] && Number(r.stats[0].value) > 0).slice(0, 15).map(r => {
           const tm = teams[r.entity.competitorId] || {};
-          return { pid: r.entity.id, piv: r.entity.imageVersion || 1, name: r.entity.name, tid: r.entity.competitorId, team: tm.name || '', tiv: tm.iv || 1, v: r.stats[0].value };
+          return { pid: r.entity.id, piv: r.entity.imageVersion || 1, name: r.entity.name, tid: tm.hide ? 'x' : r.entity.competitorId, team: tm.name || '', tiv: tm.iv || 1, v: r.stats[0].value };
         }) : [];
       }
       return res2;

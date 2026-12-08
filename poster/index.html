@@ -80,7 +80,7 @@ function tvFor(o,force){const k=cairoDate(o);if(force||!tvCache[k]||Date.now()-(
   const nk=j.kooora.length,nf=j.filgoal.length,ny=(j.ysscores||[]).length;if(!nk&&!nf&&!ny&&(j.errors||[]).length)throw new Error('src');
   setTV(nk||nf||ny?'تم التحميل: كووورة '+nk+' ماتش، في الجول '+nf+' ماتش، يلا شووت '+ny+' ماتش'+(nk?'':' (كووورة لسه منزلش جدول اليوم ده)'):'مفيش بيانات قنوات للتاريخ ده لسه.',!(nk||nf||ny));return j;}catch(e){if(n===1){setTV('فشل التحميل (المصدر مردّش). اضغط إعادة المحاولة. ('+(e&&e.message||e)+')',true);delete tvCache[k];return {kooora:[],filgoal:[],failed:true};}await new Promise(r=>setTimeout(r,1200));}}})();}
  return tvCache[k];}
-const retry=async()=>{await tvFor(day,true);if(D.rows.length)$('mk').click();if(selId){const tv=await tvFor(day);const m=tvMatch(tv,S.hn,S.an);S.ch=m.ch;S.co=m.co;S.lines=m.lines;S.lk=m.ch+"|"+m.co;$('ch').value=m.ch;$('co').value=m.co;draw();}};
+const retry=async()=>{await tvFor(day,true);if(D.rows.length)$('mk').click();if(selId){const tv=await tvFor(day);const m=tvMatch(tv,S.hr||S.hn,S.ar||S.an);S.ch=m.ch;S.co=m.co;S.lines=m.lines;S.lk=m.ch+"|"+m.co;$('ch').value=m.ch;$('co').value=m.co;draw();}};
 [...$('tst').children].forEach(b=>b.onclick=()=>{S.tst=+b.dataset.v;[...$('tst').children].forEach(x=>x.classList.toggle('on',x===b));draw();if(D.rows.length)drawDay();});
 [...$('tsty').children].forEach(b=>b.onclick=()=>{S.tsty=+b.dataset.v;[...$('tsty').children].forEach(x=>x.classList.toggle('on',x===b));draw();});
 [...$('lay').children].forEach(b=>b.onclick=()=>{S.lay=+b.dataset.v;if(S.lay===8||S.lay===9)S.bgKey='black';[...$('lay').children].forEach(x=>x.classList.toggle('on',x===b));$('tmrow').style.display=S.lay===6?'block':'none';$('bsrow').style.display=S.lay===9?'block':'none';draw();});
@@ -90,7 +90,7 @@ const retry=async()=>{await tvFor(day,true);if(D.rows.length)$('mk').click();if(
 $('tvr').onclick=retry;$('tvr2').onclick=retry;
 // auto-refresh: pick up channel/commentator as soon as Kooora/Filgoal publish them (fills EMPTY fields only, never overwrites typed text)
 setInterval(async()=>{try{const tv=await tvFor(day);if(!tv||tv.failed)return;
- if(selId&&S.hn){const m=tvMatch(tv,S.hn,S.an);let ch=false;if(m.ch&&!$('ch').value){S.ch=m.ch;$('ch').value=m.ch;ch=true;}if(m.co&&!$('co').value){S.co=m.co;$('co').value=m.co;ch=true;}if(ch){S.lines=m.lines;S.lk=S.ch+'|'+S.co;setTV('اتحدّثت القناة/المعلق تلقائي من '+m.src);draw();}}
+ if(selId&&S.hn){const m=tvMatch(tv,S.hr||S.hn,S.ar||S.an);let ch=false;if(m.ch&&!$('ch').value){S.ch=m.ch;$('ch').value=m.ch;ch=true;}if(m.co&&!$('co').value){S.co=m.co;$('co').value=m.co;ch=true;}if(ch){S.lines=m.lines;S.lk=S.ch+'|'+S.co;setTV('اتحدّثت القناة/المعلق تلقائي من '+m.src);draw();}}
  if(D.rows.length){let ch=false;D.rows.forEach(r=>{const m=tvMatch(tv,r.hn,r.an);if(m.ch&&!r.ch){r.ch=m.chAll||m.ch;r.src=m.src;ch=true;}if(m.co&&!r.co){r.co=m.co;ch=true;}});if(ch)drawDay();}
 }catch(e){}},150000);
 function nz(s){return String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/غ/g,'ج').replace(/گ/g,'ك').replace(/ڤ/g,'ف').replace(/[^\u0621-\u064A0-9a-zA-Z ]/g,' ').split(' ').filter(w=>w&&!['نادي','فريق','اف','سي','اس','كلوب','ستاد'].includes(w)).map(w=>w.replace(/^ال/,'')).join('');}
@@ -115,17 +115,17 @@ async function show(o){mark();$('list').textContent='جاري التحميل...'
  const {comps,games}=dayData[o];const L=$('list');L.innerHTML='';L.className='';
  if(!games.length){L.className='sub';L.textContent='مفيش ماتشات من الدوريات دي اليوم ده.';return;}
  LO.forEach(cid=>{const gs=games.filter(g=>g.competitionId===cid);if(!gs.length)return;const c=comps[cid]||{};const h=document.createElement('div');h.className='lg';h.innerHTML=`<img src="${cl(cid,c.imageVersion)}" alt=""><span></span>`;h.lastChild.textContent=c.name||'';L.appendChild(h);
-  gs.forEach(g=>{const b=document.createElement('button');b.className='m'+(g.id===selId?' on':'');b.type='button';const mk=(t)=>`<div class="tm"><img src="${tl(t.id,t.imageVersion)}" alt=""><span></span></div>`;
+  gs.forEach(g=>{const b=document.createElement('button');b.className='m'+(g.id===selId?' on':'');b.type='button';const mk=(t)=>`<div class="tm"><img src="${__isr(t)?'':tl(t.id,t.imageVersion)}" alt=""><span></span></div>`;
    b.innerHTML=mk(g.homeCompetitor)+`<div class="k">${t12(g.startTime)}</div>`+mk(g.awayCompetitor).replace('class="tm"','class="tm a"');
-   b.querySelectorAll('span')[0].textContent=g.homeCompetitor.name;b.querySelectorAll('span')[1].textContent=g.awayCompetitor.name;
+   b.querySelectorAll('span')[0].textContent=__isr(g.homeCompetitor)?__DASH:g.homeCompetitor.name;b.querySelectorAll('span')[1].textContent=__isr(g.awayCompetitor)?__DASH:g.awayCompetitor.name;
    b.onclick=()=>pick(g,c);L.appendChild(b);});});}
 async function pick(g,c){selId=g.id;show(day);
- S.hn=g.homeCompetitor.name;S.an=g.awayCompetitor.name;S.tm=t12(g.startTime);S.ch='';S.co='';S.lines=null;S.std='';
+ S.hr=g.homeCompetitor.name;S.ar=g.awayCompetitor.name;S.hm=__isr(g.homeCompetitor);S.am=__isr(g.awayCompetitor);S.hn=S.hm?__DASH:S.hr;S.an=S.am?__DASH:S.ar;S.tm=t12(g.startTime);S.ch='';S.co='';S.lines=null;S.std='';
  try{const gd=await (await fetch(API+'/game/?'+P+'&gameId='+g.id)).json();if(selId===g.id){S.std=(gd.game&&gd.game.venue&&gd.game.venue.name)||'';}}catch(e){}
  $('hn').value=S.hn;$('an').value=S.an;$('tm').value=S.tm;$('ch').value='';$('co').value='';
  const [h,a,l]=await Promise.all([loadRemote(tl(g.homeCompetitor.id,g.homeCompetitor.imageVersion)),loadRemote(tl(g.awayCompetitor.id,g.awayCompetitor.imageVersion)),loadRemote(cl(g.competitionId,c.imageVersion))]);
- S.hl=h;S.al=a;S.ll=l;draw();
- try{const tv=await tvFor(day);const m=tvMatch(tv,S.hn,S.an);if(selId===g.id){if(!tv.failed){if(m.src)setTV('تم: القناة'+(m.co?' والمعلق':' (والمعلق مش موجود)')+' من '+m.src);else setTV('الماتش ده مش موجود في كووورة ولا في الجول، اكتب القناة والمعلق بإيدك لو عاوز.',false);}S.ch=m.ch;S.co=m.co;S.lines=m.lines;S.lk=m.ch+"|"+m.co;$('ch').value=m.ch;$('co').value=m.co;draw();}}catch(e){}
+ S.hl=S.hm?null:h;S.al=S.am?null:a;S.ll=l;draw();
+ try{const tv=await tvFor(day);const m=tvMatch(tv,S.hr||S.hn,S.ar||S.an);if(selId===g.id){if(!tv.failed){if(m.src)setTV('تم: القناة'+(m.co?' والمعلق':' (والمعلق مش موجود)')+' من '+m.src);else setTV('الماتش ده مش موجود في كووورة ولا في الجول، اكتب القناة والمعلق بإيدك لو عاوز.',false);}S.ch=m.ch;S.co=m.co;S.lines=m.lines;S.lk=m.ch+"|"+m.co;$('ch').value=m.ch;$('co').value=m.co;draw();}}catch(e){}
  $('cv').scrollIntoView({behavior:'smooth',block:'center'});}
 ['hn','an','tm','ch','co'].forEach(k=>$(k).oninput=e=>{S[k]=e.target.value;draw();});
 $('ps').oninput=e=>{if(S.sel<0||!S.players[S.sel])return;S.players[S.sel].s=e.target.value/100;draw();};
@@ -497,9 +497,9 @@ $('mk').onclick=async()=>{
  const RK=n=>{const L=['الإنجليزي','الإسباني','الاسباني','الإيطالي','الألماني','الفرنسي','أبطال أفريقيا','أبطال افريقيا','الكونفدرالية','التركي','آسيا'];const i=L.findIndex(k=>n.includes(k));return i<0?99:(i===2?1:i>2?i-1:i);};
  const cids=[...new Set(dd.games.map(g=>g.competitionId))].sort((x,y)=>RK((dd.comps[x]||{}).name||'')-RK((dd.comps[y]||{}).name||'')||LO.indexOf(x)-LO.indexOf(y));
  const games=[];cids.forEach(cid=>dd.games.filter(g=>g.competitionId===cid).sort((a,b)=>new Date(a.startTime)-new Date(b.startTime)).forEach(g=>games.push({g,cid})));
- D.rows=games.map(({g,cid})=>({id:g.id,cid,cn:(dd.comps[cid]||{}).name||'',cv:(dd.comps[cid]||{}).imageVersion,hn:g.homeCompetitor.name,an:g.awayCompetitor.name,hi:g.homeCompetitor.id,ai:g.awayCompetitor.id,hv:g.homeCompetitor.imageVersion,av:g.awayCompetitor.imageVersion,tm:t12(g.startTime),ch:'',co:'',on:true}));
+ D.rows=games.map(({g,cid})=>({id:g.id,cid,cn:(dd.comps[cid]||{}).name||'',cv:(dd.comps[cid]||{}).imageVersion,hn:g.homeCompetitor.name,an:g.awayCompetitor.name,hm:__isr(g.homeCompetitor),am:__isr(g.awayCompetitor),hi:g.homeCompetitor.id,ai:g.awayCompetitor.id,hv:g.homeCompetitor.imageVersion,av:g.awayCompetitor.imageVersion,tm:t12(g.startTime),ch:'',co:'',on:true}));
  if(D.style==='ysm'&&S.bgKey==='bluered'){S.bgKey='ysmglow';buildPicker();}
- const tvf=await tvFor(o);{const tv=tvf;D.rows.forEach(r=>{const m=tvMatch(tv,r.hn,r.an);r.ch=m.chAll||m.ch;r.co=m.co;r.src=m.src;r.lines=m.lines;r.lk=(r.ch||'')+'|'+(r.co||'');});if(tv&&tv.manual)tv.manual.forEach((q,ix)=>{if(D.rows.some(r=>(r.hn===q.home&&r.an===q.away)||(r.hn===q.away&&r.an===q.home)))return;const m=tvMatch(tv,q.home,q.away);const MCR={'بالميراس':[1222,5],'تولوكا':[2078,1],'تولكا':[2078,1]};const rr={id:'m'+ix,cid:'m:'+q.league,cn:q.league,hn:q.home,an:q.away,hi:(MCR[q.home]||[])[0],hv:(MCR[q.home]||[])[1],ai:(MCR[q.away]||[])[0],av:(MCR[q.away]||[])[1],tm:t12(q.time),ch:m.chAll||m.ch,co:m.co,src:m.src,lines:m.lines,on:true};rr.lk=(rr.ch||'')+'|'+(rr.co||'');D.rows.push(rr);});}
+ const tvf=await tvFor(o);{const tv=tvf;D.rows.forEach(r=>{const m=tvMatch(tv,r.hn,r.an);r.ch=m.chAll||m.ch;r.co=m.co;r.src=m.src;r.lines=m.lines;r.lk=(r.ch||'')+'|'+(r.co||'');});if(tv&&tv.manual)tv.manual.forEach((q,ix)=>{if(D.rows.some(r=>(r.hn===q.home&&r.an===q.away)||(r.hn===q.away&&r.an===q.home)))return;const m=tvMatch(tv,q.home,q.away);const MCR={'بالميراس':[1222,5],'تولوكا':[2078,1],'تولكا':[2078,1]};const rr={hm:__isr({name:q.home}),am:__isr({name:q.away}),id:'m'+ix,cid:'m:'+q.league,cn:q.league,hn:q.home,an:q.away,hi:(MCR[q.home]||[])[0],hv:(MCR[q.home]||[])[1],ai:(MCR[q.away]||[])[0],av:(MCR[q.away]||[])[1],tm:t12(q.time),ch:m.chAll||m.ch,co:m.co,src:m.src,lines:m.lines,on:true};rr.lk=(rr.ch||'')+'|'+(rr.co||'');D.rows.push(rr);});}
  {const n=D.rows.filter(r=>r.ch||r.co).length;if(!tvf.failed)setTV(n?'تم: لقيت قناة/معلق لـ '+n+' ماتش من '+D.rows.length+'. الباقي فاضي وتقدر تكتبه.':'مفيش قناة ولا معلق متاحين للتاريخ ده، الحقول فاضية وتقدر تكتبها.',!n&&false);}
  const R=$('rows');R.innerHTML='';
  {const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;margin:6px 0 4px';bar.innerHTML='<button type="button">اختار الكل</button><button type="button">الغي الكل</button>';R.appendChild(bar);
@@ -513,7 +513,7 @@ $('mk').onclick=async()=>{
    hc.onchange=()=>{grp.forEach(x=>x.on=hc.checked);syncAll();drawDay();};r._gsync=sync;}
   const w=document.createElement('div');w.style.cssText='border-bottom:1px solid var(--h);padding:8px 0';
   w.innerHTML='<label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-weight:700"><input type="checkbox" checked> <span></span></label><div class="row2"><div><label>القناة</label><input type="text" dir="ltr" class="c1"></div><div><label>المعلق</label><input type="text" class="c2"></div></div>';
-  w.querySelector('span').textContent=r.hn+' - '+r.an+'  ('+r.tm+')'+(r.src?'  · '+r.src:'');
+  w.querySelector('span').textContent=(r.hm?__DASH:r.hn)+' - '+(r.am?__DASH:r.an)+'  ('+r.tm+')'+(r.src?'  · '+r.src:'');
   const cb=w.querySelector('input[type=checkbox]');all.push(()=>{cb.checked=r.on;});cb.onchange=()=>{r.on=cb.checked;syncAll();drawDay();};
   const a=w.querySelector('.c1'),b=w.querySelector('.c2');a.value=r.ch;b.value=r.co;a.oninput=()=>{r.ch=a.value;drawDay();};b.oninput=()=>{r.co=b.value;drawDay();};R.appendChild(w);});}
  await Promise.all(D.rows.flatMap(r=>[loadRemote(tl(r.hi,r.hv)).then(x=>r.hl=x),loadRemote(tl(r.ai,r.av)).then(x=>r.al=x)]));
@@ -528,7 +528,7 @@ function bgDay(c,h){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0
 function flagAt(x,cx,cy,w){const hh=w*2/3;x.save();x.beginPath();x.roundRect(cx-w/2,cy-hh/2,w,hh,2);x.clip();x.fillStyle='#CE1126';x.fillRect(cx-w/2,cy-hh/2,w,hh/3);x.fillStyle='#fff';x.fillRect(cx-w/2,cy-hh/2+hh/3,w,hh/3);x.fillStyle='#000';x.fillRect(cx-w/2,cy-hh/2+2*hh/3,w,hh/3);x.fillStyle='#C09300';x.beginPath();x.ellipse(cx,cy,w*.07,hh*.13,0,0,7);x.fill();x.restore();}
 function txtAt(x,t,px,py,size,o={}){x.save();x.font=`${o.w||800} ${size}px CA`;x.textAlign=o.al||'center';x.textBaseline='middle';x.direction=o.dir||'rtl';x.fillStyle=o.c||'#fff';let s=size;while(x.measureText(t).width>(o.max||300)&&s>9){s-=1;x.font=`${o.w||800} ${s}px CA`;}x.fillText(t,px,py);const wd=x.measureText(t).width;x.restore();return wd;}
 
-const rowLines=r=>(r.lines&&r.lines.length&&r.lk===(r.ch||'')+'|'+(r.co||''))?r.lines:null;
+const __DASH='ـــــــ',__isr=c=>!!c&&(c.countryId===6||/(\u0645\u0643\u0627\u0628\u064a|\u0645\u0627\u0643\u0627\u0628\u064a|\u0647\u0628\u0648\u0639\u064a\u0644|\u0647\u0627\u0628\u0648\u0639\u064a\u0644|\u0628\u064a\u062a\u0627\u0631|\u0628\u0646\u064a \u064a\u0647\u0648\u062f\u0627|\u0639\u064a\u0631\u0648\u0646\u064a|\u062a\u0644 \u0623\u0628\u064a\u0628|\u062a\u0644 \u0627\u0628\u064a\u0628|Maccabi|Hapoel|Beitar|Bnei Yehuda|Ironi)/i.test(c.name||''));const rowLines=r=>(r.lines&&r.lines.length&&r.lk===(r.ch||'')+'|'+(r.co||''))?r.lines:null;
 function tvLineX(x,l,ax,y,size,align,maxw){if(window.NOLOGO){const t=(l.ch||'').replace(/^bein\s*sports?\s*/i,'beIN ').replace(/\s*HD$/i,'');const mw=(q,w)=>{x.save();x.font=`${w||800} ${size}px CA`;const v=x.measureText(q).width;x.restore();return v;};const cw=t?Math.min(maxw*.45,mw(t)):0,ow=l.co?Math.min(Math.max(60,maxw-cw-14),mw(l.co,700)):0,tot=cw+(cw&&ow?14:0)+ow;let px=align==='center'?ax-tot/2:(align==='right'?ax-tot:ax);if(ow){txtAt(x,l.co,px+ow/2,y+1,size,{w:700,max:ow,c:'#ffe3b3'});px+=ow+(cw?14:0);}if(cw)txtAt(x,t,px+cw/2,y+1,size,{dir:'ltr',w:800,max:cw});return;}const bh=Math.round(size*1.4),gap=Math.round(size*.7),info=l.ch?chInfo(l.ch):null,num=info?(info.num||info.tag||''):'';const parts=[];
  const mw=(t,sz,w)=>{x.save();x.font=`${w||800} ${sz}px CA`;const v=x.measureText(t).width;x.restore();return v;};
  const badge=(col,t)=>{if(!t)return null;const fs=Math.round(bh*.64),w=Math.max(bh*1.05,mw(t,fs,900)+bh*.5);return {w,draw:px=>{x.save();x.fillStyle=col;x.beginPath();x.roundRect(px,y-bh/2,w,bh,Math.round(bh*.3));x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.font=`900 ${fs}px CA`;x.fillText(t,px+w/2,y+1);x.restore();}};};
@@ -690,7 +690,7 @@ function pillRow(x,T,r,y){const cy=y+40,ph=66;
 }
 async function drawDay(){
  await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA')]);if(!ylogoImg)ylogoImg=await load($('ylogo').src);
- const rows=D.rows.filter(r=>r.on);if(!rows.length){const c2=$('cv2');c2.width=W;c2.height=300;const x=c2.getContext('2d');bgFor(x,300);x.fillStyle='#fff';x.font='700 40px CA';x.textAlign='center';x.direction='rtl';x.fillText('مفيش ماتشات متحددة',W/2,150);return;}
+ const rows=D.rows.filter(r=>r.on).map(r=>(r.hm||r.am)?{...r,hn:r.hm?__DASH:r.hn,hl:r.hm?null:r.hl,an:r.am?__DASH:r.an,al:r.am?null:r.al}:r);if(!rows.length){const c2=$('cv2');c2.width=W;c2.height=300;const x=c2.getContext('2d');bgFor(x,300);x.fillStyle='#fff';x.font='700 40px CA';x.textAlign='center';x.direction='rtl';x.fillText('مفيش ماتشات متحددة',W/2,150);return;}
  if(D.style==='ysm'){await drawYsm(rows);return;}if(D.style==='rowsnl'){window.NOLOGO=true;try{await drawRows(rows);}finally{window.NOLOGO=false;}return;}if(D.style==='rows'){await drawRows(rows);return;}if(D.style==='card'){await drawCardOld(rows);return;}
  const pill=D.style==='pill';const HEAD=pill?218:330,LG=pill?80:110,RW=pill?84:150,FOOT=pill?120:140;
  const lgs=[...new Set(rows.map(r=>r.cid))];
