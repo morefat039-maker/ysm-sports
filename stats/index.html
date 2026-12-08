@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إحصائيات الدوريات - YSM Sports</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f4efe6;color:#1c2b2a;min-height:100vh;display:flex;justify-content:center;padding:14px}
+.wrap{width:100%;max-width:560px}
+header{background:#fff;border-radius:18px;padding:18px 16px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+h1{font-size:22px;margin-bottom:10px}
+nav{display:flex;gap:8px;justify-content:center}
+nav a{text-decoration:none;font-size:14px;padding:8px 18px;border-radius:999px;background:#e9e2d2;color:#1c2b2a;font-weight:600}
+nav a.on{background:#2f7f6f;color:#fff}
+.sec{background:#fff;border-radius:18px;padding:14px 12px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sec-head img{width:26px;height:26px;object-fit:contain}
+.sec-head h2{font-size:16px}
+.grp{font-size:13px;color:#2f7f6f;font-weight:700;margin:10px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:#8a8577;font-weight:600;font-size:11px;padding:4px 2px;text-align:center}
+td{padding:6px 2px;text-align:center;border-top:1px solid #f0ebdf}
+td.team{text-align:right}
+.tm{display:flex;align-items:center;gap:6px}
+.tm img{width:20px;height:20px;object-fit:contain;flex:none}
+.tm span{font-size:13px}
+td.pts{font-weight:800;color:#2f7f6f}
+tr.top td{background:#f2f8f5}
+tr.top:first-child td{border-top:none}
+.pos{display:inline-block;width:20px;color:#8a8577;font-size:12px}
+.state{text-align:center;color:#8a8577;padding:30px 0;font-size:14px}
+footer{text-align:center;color:#a39d8c;font-size:11px;padding:10px 0 20px}
+.tabs{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.tabs button{border:0;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;background:#e9e2d2;color:#1c2b2a;cursor:pointer}
+.tabs button.on{background:#d98b2b;color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.chips button{flex:none;border:0;font:inherit;font-size:12px;padding:6px 12px;border-radius:999px;background:#f4efe6;color:#1c2b2a;white-space:nowrap;cursor:pointer;border:1px solid #e9e2d2}
+.chips button.on{background:#2f7f6f;color:#fff;border-color:#2f7f6f}
+.n{font-weight:800;color:#2f7f6f;font-size:15px}
+.pl{display:flex;align-items:center;gap:8px}.pl img.p{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#eee}
+.pl small{display:block;color:#8a8577;font-size:11px}
+.pl .t{display:flex;align-items:center;gap:4px}.pl .t img{width:14px;height:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>إحصائيات الدوريات</h1>
+<nav><a href="/">النتائج</a><a href="/league/">الدوريات</a></nav><div id="tabs" class="tabs"></div><div id="chips" class="chips"></div>
+</header>
+<div id="app"><p class="state">جاري تحميل الترتيب…</p></div>
+
+</div>
+<script>
+const AIMG='https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco,d_Athletes:default.png/v';
+const TIMG='https://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,d_Competitors:default1.png/v';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KINDS=[['goals','الهدافين'],['assists','صناع اللعب'],['cs','كلين شيت']];
+let D=[],cur=0,kind='goals';
+function paint(){
+  document.getElementById('tabs').innerHTML=KINDS.map(k=>`<button class="${k[0]===kind?'on':''}" onclick="kind='${k[0]}';paint()">${k[1]}</button>`).join('');
+  document.getElementById('chips').innerHTML=D.map((c,i)=>`<button class="${i===cur?'on':''}" onclick="cur=${i};paint()">${esc(c.name)}</button>`).join('');
+  const c=D[cur];const rows=(c&&c[kind])||[];
+  const kn=KINDS.find(k=>k[0]===kind)[1];
+  let h=`<div class="sec"><div class="sec-head"><h2>${esc(c?c.name:'')} - ${kn}</h2></div>`;
+  if(!rows.length)h+='<p class="state">مفيش بيانات للقسم ده لسه.</p>';
+  else{h+='<table><tr><th>#</th><th style="text-align:right">اللاعب</th><th>العدد</th></tr>'+rows.map((r,i)=>`<tr class="${i<3?'top':''}"><td><span class="pos">${i+1}</span></td><td class="team"><div class="pl"><img class="p" loading="lazy" src="${AIMG}${r.piv}/Athletes/${r.pid}" alt="" onerror="this.style.visibility='hidden'"><div>${esc(r.name)}<small class="t"><img loading="lazy" src="${TIMG}${r.tiv}/Competitors/${r.tid}" alt="" onerror="this.style.display='none'"> ${esc(r.team)}</small></div></div></td><td class="n">${r.v}</td></tr>`).join('')+'</table>';}
+  document.getElementById('app').innerHTML=h+'</div>';
+}
+fetch('/api/stats').then(r=>r.json()).then(j=>{D=j.comps||[];paint()}).catch(e=>{document.getElementById('app').innerHTML='<p class="state">مقدرتش أحمل الإحصائيات. حاول تاني.</p>'});
+</script>
+</body>
+</html>

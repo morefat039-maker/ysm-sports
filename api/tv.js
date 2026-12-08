@@ -1,0 +1,160 @@
+const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+const MONTHS = { 'يناير': 1, 'فبراير': 2, 'مارس': 3, 'ابريل': 4, 'أبريل': 4, 'إبريل': 4, 'مايو': 5, 'يونيو': 6, 'يوليو': 7, 'أغسطس': 8, 'اغسطس': 8, 'سبتمبر': 9, 'أكتوبر': 10, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12 };
+const dec = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+async function get(u) { let err; for (let i = 0; i < 3; i++) { try { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 7000); const r = await fetch(u, { headers: { 'user-agent': UA, 'accept-language': 'ar' }, signal: ac.signal }); clearTimeout(to); if (!r.ok) throw new Error(u + ' ' + r.status); return await r.text(); } catch (e) { err = e; await new Promise(r => setTimeout(r, 400)); } } throw err; }
+
+// User-forwarded confirmed data (from official-style posts the user sends).
+// Applied after Kooora/Filgoal; overrides Yalla Shoot. Add one line per post.
+const OVERRIDES = {
+  '2026-12-08': [
+    { home: 'برشلونة', away: 'مانشستر سيتي', co: 'عامر الخوذيري' },
+    { home: 'فياريال', away: 'صباح باكو', ch: 'beIN SPORTS 4', co: 'نوفل باشي' },
+    { home: 'أستون فيلا', away: 'باريس سان جيرمان', ch: 'beIN SPORTS 2', co: 'أحمد البلوشي' },
+    { home: 'نابولي', away: 'كلوب بروج', ch: 'beIN SPORTS 8', co: 'جواد بدة' },
+  ],
+  '2026-12-09': [
+    { home: 'أرسنال', away: 'ريال مدريد', co: 'عصام الشوالي' },
+  ],
+};
+
+const nz = s => String(s || '').replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064A0-9a-zA-Z ]/g, ' ').split(' ').filter(w => w && !['نادي', 'فريق', 'اف', 'سي', 'اس', 'كلوب', 'ستاد'].includes(w)).map(w => w.replace(/^ال/, '')).join('');
+const simHit = (a, b) => { a = nz(a); b = nz(b); return !!a && !!b && (a === b || (a.length >= 4 && b.length >= 4 && (a.includes(b) || b.includes(a)))); };
+
+async function kooora(date) {
+  const [Y, M, D] = date.split('-').map(Number);
+  const home = await get('https://www.kooora.com/');
+  const hrefs = [...new Set([...home.matchAll(/href="([^"]*?(?:%D8%AC%D8%AF%D9%88%D9%84-%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85|جدول-مباريات-اليوم)[^"]*)"/g)].map(m => m[1]))];
+  const rows = []; let used = null;
+  for (const h of hrefs) {
+    let slug; try { slug = decodeURIComponent(h); } catch (e) { continue; }
+    const m = slug.match(/-(\d{1,2})-([^-\d]+)-(\d{4})-/);
+    if (!m || +m[1] !== D || MONTHS[m[2]] !== M || +m[3] !== Y) continue;
+    const url = h.startsWith('http') ? h : 'https://www.kooora.com' + h;
+    const html = await get(url); used = url;
+    const parts = html.split(/<h2[^>]*>/);
+    for (const p of parts.slice(1)) {
+      const league = dec(p.split('</h2>')[0]).replace(/\s*-\s*(الجولة|دور|المرحلة).*$/, '');
+      for (const tr of p.split('<tr').slice(1)) {
+        const tds = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(x => dec(x[1]));
+        if (tds.length !== 4) continue;
+        const teams = tds[0].split(' - ').map(s => s.trim());
+        if (teams.length !== 2 || !teams[0] || !teams[1]) continue;
+        rows.push({ league, home: teams[0], away: teams[1], time: tds[1], ch: tds[2], co: tds[3] });
+      }
+    }
+    break;
+  }
+  return { url: used, rows };
+}
+
+async function filgoal(date) {
+  const html = await get('https://www.filgoal.com/matches/?date=' + date);
+  const rows = [];
+  for (const b of html.split('class="mc-block"').slice(1)) {
+    const league = dec((b.match(/<h6[^>]*>\s*<span>([\s\S]*?)<\/span>/) || [])[1]);
+    for (const c of b.split('cin_cntnr').slice(1)) {
+      const st = [...c.matchAll(/<strong>([\s\S]*?)<\/strong>/g)].map(x => dec(x[1]));
+      if (st.length < 2) continue;
+      const ch = dec((c.match(/fb_screen"><\/use><\/svg>([^<]*)</) || [])[1]);
+      const t = c.match(/(\d\d-\d\d-\d{4})\s*-\s*(\d\d:\d\d)/);
+      rows.push({ league, home: st[0], away: st[1], time: t ? t[2] : '', ch });
+    }
+  }
+  return { rows };
+}
+
+// Yalla Shoot (ysscores.com, served via its api.madplay.app host): daily list + per-match channel/commentator.
+async function yalla(date, covered) {
+  const base = 'https://api.madplay.app/scores/_ys/ar/';
+  const r1 = await fetch(base, { headers: { 'user-agent': UA } });
+  if (!r1.ok) throw new Error('ys home ' + r1.status);
+  const home = await r1.text();
+  const tok = (home.match(/name="_token" content="([^"]+)"/) || [])[1];
+  if (!tok) throw new Error('ys token');
+  const cookies = (typeof r1.headers.getSetCookie === 'function' ? r1.headers.getSetCookie() : []).map(c => c.split(';')[0]).join('; ');
+  const r2 = await fetch(base + 'match_date_to', {
+    method: 'POST',
+    headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded', 'x-csrf-token': tok, 'x-requested-with': 'XMLHttpRequest', cookie: cookies },
+    body: new URLSearchParams({ get_date: date, favorite_status: 'no', match_status: 'all', order_status: 'time', champs_view: 'all', clear_c: 'yes' }),
+  });
+  if (!r2.ok) throw new Error('ys list ' + r2.status);
+  const list = await r2.text();
+  const matches = []; const seen = new Set();
+  for (const m of list.matchAll(/href="\/scores\/_ys\/ar\/match\/(\d+)\/([^"]+)"([^>]*)>([\s\S]*?)<\/a>/g)) {
+    const id = m[1]; if (seen.has(id)) continue; seen.add(id);
+    const attrs = m[3];
+    const hn = dec((attrs.match(/home_name="([^"]*)"/) || [])[1]);
+    const an = dec((attrs.match(/away_name="([^"]*)"/) || [])[1]);
+    if (!hn || !an) continue;
+    const t = (m[4].match(/match-date">(\d\d:\d\d)/) || [])[1] || '';
+    matches.push({ id, slug: m[2], home: hn, away: an, time: t });
+  }
+  const todo = matches.filter(x => !covered(x.home, x.away)).slice(0, 40);
+  await Promise.allSettled(todo.map(async x => {
+    try {
+      const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 8000);
+      const r = await fetch(base + 'match/' + x.id + '/' + x.slug, { headers: { 'user-agent': UA }, signal: ac.signal });
+      clearTimeout(to);
+      if (!r.ok) return;
+      const h = await r.text();
+      const i = h.indexOf('channel_popup">');
+      if (i < 0) return;
+      const seg = h.slice(i + 15, i + 1500);
+      const chm = seg.match(/^([\s\S]*?)<\/a>/);
+      let ch = dec(chm ? chm[1] : '');
+      ch = ch.replace(/بي إن سبورتس?/g, 'beIN SPORTS').replace(/\s+/g, ' ').trim();
+      if (/غير مدرج|تطبيق/.test(ch)) ch = '';
+      let co = '';
+      const com = seg.match(/\/commentator\/[^"]*"[^>]*>([\s\S]*?)<\/a>/);
+      if (com) co = dec(com[1]);
+      else { const ci = seg.indexOf('المعلق'); if (ci >= 0) co = dec(seg.slice(ci + 6)).split('  ')[0]; }
+      co = co.trim();
+      if (/غير مدرج/.test(co)) co = '';
+      if (ch) x.ch = ch;
+      if (co && co.length < 60) x.co = co;
+    } catch (e) { /* skip this match */ }
+  }));
+  const rows = matches.filter(x => x.ch || x.co).map(x => ({ home: x.home, away: x.away, time: x.time, ch: x.ch || '', co: x.co || '' }));
+  return { url: base + '?date=' + date, rows };
+}
+
+module.exports = async (req, res) => {
+  const date = String((req.query && req.query.date) || '');
+  res.setHeader('content-type', 'application/json; charset=utf-8');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { res.statusCode = 400; return res.end('{"error":"date=YYYY-MM-DD"}'); }
+  const out = { date, kooora: [], filgoal: [], ysscores: [], overrides: [], koooraUrl: null, ysUrl: null, errors: [] };
+  const [k, f] = await Promise.allSettled([kooora(date), filgoal(date)]);
+  if (k.status === 'fulfilled') { out.kooora = k.value.rows; out.koooraUrl = k.value.url; } else out.errors.push('kooora: ' + k.reason);
+  if (f.status === 'fulfilled') out.filgoal = f.value.rows; else out.errors.push('filgoal: ' + f.reason);
+  const covered = (hn, an) => [...out.kooora, ...out.filgoal].some(r => r.ch && ((simHit(r.home, hn) && simHit(r.away, an)) || (simHit(r.home, an) && simHit(r.away, hn))));
+  try { const y = await yalla(date, covered); out.ysscores = y.rows; out.ysUrl = y.url; } catch (e) { out.errors.push('ysscores: ' + e); }
+  let dyn = [];
+  try { const { kvGet } = require('./_push.js'); const it = (await kvGet('tvover')) || {}; dyn = it[date] || []; } catch (e) { out.errors.push('tvover: ' + e); }
+  const mergedOv = [...(OVERRIDES[date] || [])];
+  for (const o of dyn) { const i = mergedOv.findIndex(x => x.home === o.home && x.away === o.away); if (i >= 0) mergedOv[i] = Object.assign({}, mergedOv[i], o); else mergedOv.push(o); }
+  // Last-known-good cache: the ysscores feed drops rows when its day boundary shifts or a per-match fetch times out.
+  // Keep every channel/commentator it has shown (Blob store) and serve them as lowest-priority overrides.
+  let cached = [];
+  try {
+    const { kvGet, kvSet } = require('./_push.js');
+    const cache = (await kvGet('tvcache')) || {};
+    const list = cache[date] || (cache[date] = []);
+    let changed = false;
+    const seen = [...out.ysscores, ...out.kooora, ...out.filgoal].filter(r => r.home && r.away && (r.ch || r.co));
+    for (const r of seen) {
+      const k = r.home + '|' + r.away;
+      let e = list.find(x => x.k === k);
+      if (!e) { e = { k, home: r.home, away: r.away, ch: '', co: '' }; list.push(e); changed = true; }
+      if (r.ch && e.ch !== r.ch.replace(/\s*HD$/i, '')) { e.ch = r.ch.replace(/\s*HD$/i, ''); changed = true; }
+      if (r.co && e.co !== r.co) { e.co = r.co; changed = true; }
+    }
+    const lim = new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10);
+    for (const k of Object.keys(cache)) if (k < lim) { delete cache[k]; changed = true; }
+    if (changed) await kvSet('tvcache', cache);
+    cached = list.filter(x => x.ch || x.co);
+  } catch (e) { out.errors.push('tvcache: ' + e); }
+  for (const c of cached) if (!mergedOv.some(x => x.home === c.home && x.away === c.away)) mergedOv.push({ home: c.home, away: c.away, ch: c.ch, co: c.co });
+  out.overrides = mergedOv.map(o => ({ home: o.home, away: o.away, ch: o.ch || '', co: o.co || '' }));
+  res.setHeader('cache-control', out.errors.length || (!out.kooora.length && !out.filgoal.length && !out.ysscores.length) ? 'no-store' : 's-maxage=45');
+  res.end(JSON.stringify(out));
+};

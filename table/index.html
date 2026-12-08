@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ترتيب الدوريات - YSM Sports</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f4efe6;color:#1c2b2a;min-height:100vh;display:flex;justify-content:center;padding:14px}
+.wrap{width:100%;max-width:560px}
+header{background:#fff;border-radius:18px;padding:18px 16px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+h1{font-size:22px;margin-bottom:10px}
+nav{display:flex;gap:8px;justify-content:center}
+nav a{text-decoration:none;font-size:14px;padding:8px 18px;border-radius:999px;background:#e9e2d2;color:#1c2b2a;font-weight:600}
+nav a.on{background:#2f7f6f;color:#fff}
+.sec{background:#fff;border-radius:18px;padding:14px 12px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sec-head img{width:26px;height:26px;object-fit:contain}
+.sec-head h2{font-size:16px}
+.grp{font-size:13px;color:#2f7f6f;font-weight:700;margin:10px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:#8a8577;font-weight:600;font-size:11px;padding:4px 2px;text-align:center}
+td{padding:6px 2px;text-align:center;border-top:1px solid #f0ebdf}
+td.team{text-align:right}
+.tm{display:flex;align-items:center;gap:6px}
+.tm img{width:20px;height:20px;object-fit:contain;flex:none}
+.tm span{font-size:13px}
+td.pts{font-weight:800;color:#2f7f6f}
+tr.top td{background:#f2f8f5}
+tr.top:first-child td{border-top:none}
+.pos{display:inline-block;width:20px;color:#8a8577;font-size:12px}
+.state{text-align:center;color:#8a8577;padding:30px 0;font-size:14px}
+footer{text-align:center;color:#a39d8c;font-size:11px;padding:10px 0 20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>ترتيب الدوريات</h1>
+<nav><a href="/">النتائج</a><a href="/league/">الدوريات</a></nav>
+</header>
+<div id="app"><p class="state">جاري تحميل الترتيب…</p></div>
+
+</div>
+<script>
+const IMG='https://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,d_Competitors:default1.png/v';
+const CIMG='https://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco/v1/Competitions/';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function row(r,top){
+  const diff=r.gf-r.ga;
+  return `<tr class="${top?'top':''}"><td><span class="pos">${r.pos}</span></td>`+
+  `<td class="team"><div class="tm"><img loading="lazy" src="${IMG}${r.iv}/Competitors/${r.tid}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(r.team)}</span></div></td>`+
+  `<td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${diff>0?'+':''}${diff}</td><td class="pts">${r.pts}</td></tr>`;
+}
+function render(ts){
+  const app=document.getElementById('app');
+  let html='';
+  for(const t of ts){
+    if(!t.groups||!t.groups.length)continue;
+    let groups=t.groups;
+    // CAF merged tables: keep only teams that played
+    if(!groups.length)continue;
+    const multi=groups.length>1;
+    html+=`<div class="sec"><div class="sec-head"><img src="${CIMG}${t.id}" alt="" onerror="this.style.display='none'"><h2>${esc(t.name)}</h2></div>`;
+    for(const g of groups){
+      if(multi||(g.name&&g.name!==t.name))html+=`<div class="grp">${esc(g.name)}</div>`;
+      html+=`<table><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th></tr>`;
+      html+=g.rows.map(r=>row(r,r.pos<=4)).join('');
+      html+='</table>';
+    }
+    html+='</div>';
+  }
+  app.innerHTML=html||'<p class="state">مفيش بيانات ترتيب دلوقتي.</p>';
+}
+fetch('/api/table').then(r=>r.json()).then(j=>render(j.tables||[])).catch(e=>{document.getElementById('app').innerHTML='<p class="state">مقدرتش أحمل الترتيب. حاول تاني.</p>';});
+</script>
+</body>
+</html>

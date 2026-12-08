@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الدوريات - YSM Sports</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f4efe6;color:#1c2b2a;min-height:100vh;display:flex;justify-content:center;padding:14px}
+.wrap{width:100%;max-width:560px}
+header{background:#fff;border-radius:18px;padding:18px 16px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+h1{font-size:22px;margin-bottom:10px}
+nav{display:flex;gap:8px;justify-content:center}
+nav a{text-decoration:none;font-size:14px;padding:8px 18px;border-radius:999px;background:#e9e2d2;color:#1c2b2a;font-weight:600}
+nav a.on{background:#2f7f6f;color:#fff}
+.sec{background:#fff;border-radius:18px;padding:14px 12px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sec-head img{width:26px;height:26px;object-fit:contain}
+.sec-head h2{font-size:16px}
+.grp{font-size:13px;color:#2f7f6f;font-weight:700;margin:10px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:#8a8577;font-weight:600;font-size:11px;padding:4px 2px;text-align:center}
+td{padding:6px 2px;text-align:center;border-top:1px solid #f0ebdf}
+td.team{text-align:right}
+.tm{display:flex;align-items:center;gap:6px}
+.tm img{width:20px;height:20px;object-fit:contain;flex:none}
+.tm span{font-size:13px}
+td.pts{font-weight:800;color:#2f7f6f}
+tr.top td{background:#f2f8f5}
+tr.top:first-child td{border-top:none}
+.pos{display:inline-block;width:20px;color:#8a8577;font-size:12px}
+.state{text-align:center;color:#8a8577;padding:30px 0;font-size:14px}
+footer{text-align:center;color:#a39d8c;font-size:11px;padding:10px 0 20px}
+.tabs{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.tabs button{border:0;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;background:#e9e2d2;color:#1c2b2a;cursor:pointer}
+.tabs button.on{background:#d98b2b;color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.chips button{flex:none;border:0;font:inherit;font-size:12px;padding:6px 12px;border-radius:999px;background:#f4efe6;color:#1c2b2a;white-space:nowrap;cursor:pointer;border:1px solid #e9e2d2}
+.chips button.on{background:#2f7f6f;color:#fff;border-color:#2f7f6f}
+.n{font-weight:800;color:#2f7f6f;font-size:15px}
+.pl{display:flex;align-items:center;gap:8px}.pl img.p{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#eee}
+.pl small{display:block;color:#8a8577;font-size:11px}
+.pl .t{display:flex;align-items:center;gap:4px}.pl .t img{width:14px;height:14px}
+</style>
+<style>
+.sec-head img.cl{width:30px;height:30px}
+.m{display:flex;align-items:center;gap:6px;padding:9px 0;border-top:1px solid #f0ebdf;font-size:13px}
+.m:first-of-type{border-top:none}
+.m .tn{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+.m .tn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .tn.a{justify-content:flex-start}
+.m .tn img{width:22px;height:22px;object-fit:contain;flex:none}
+.m .sc{width:84px;text-align:center;flex:none}
+.m .sc b{font-size:16px;color:#1c2b2a;display:block}
+.m .sc small{font-size:11px;color:#8a8577;display:block}
+.rd{font-size:12px;color:#2f7f6f;font-weight:700;margin:12px 0 2px}
+.dt{font-size:12px;color:#8a8577;font-weight:700;margin:12px 0 2px}
+.sub{display:flex;gap:6px;margin-bottom:8px}
+.sub button{border:0;font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;background:#e9e2d2;cursor:pointer}
+.sub button.on{background:#1c2b2a;color:#fff}
+.mwrap{border-top:1px solid #f0ebdf}
+.mwrap:first-of-type{border-top:none}
+.mwrap .m{border-top:none}
+.mwrap.fin .m{cursor:pointer}
+.scr{display:none;gap:12px;padding:0 6px 10px;font-size:12px;color:#4a4539}
+.scr .c{flex:1;min-width:0}
+.scr .c.a{direction:ltr;text-align:left}
+.scr .g{display:flex;justify-content:space-between;gap:6px;padding:2px 0}
+.scr .g small{color:#a39d8c;flex:none}
+.scr .ld{text-align:center;color:#8a8577;padding:6px 0;flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>الدوريات</h1>
+<nav><a href="/">النتائج</a><a href="/league/" class="on">الدوريات</a></nav>
+<div id="chips" class="chips"></div><div id="tabs" class="tabs"></div>
+</header>
+<div id="app"><p class="state">جاري التحميل…</p></div>
+
+</div>
+<script>
+const IDS=[572,573,7685,552,624,627,7,11,17,25,35,649,57,73,78,623,568,8400,5582];
+const AIMG='https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco,d_Athletes:default.png/v';
+const TIMG='https://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,d_Competitors:default1.png/v';
+const CIMG='https://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,d_Competitions:default1.png/v1/Competitions/';
+const G='https://webws.365scores.com/web/games/';
+const SD='https://webws.365scores.com/web/standings/';
+const GD='https://webws.365scores.com/web/game/?appTypeId=5&langId=27&timezoneName=Africa/Cairo&userCountryId=21&gameId=';
+const Q='?appTypeId=5&langId=27&timezoneName=Africa/Cairo&userCountryId=21&competitions=';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TABS=[['m','المباريات'],['t','الترتيب'],['goals','الهدافين'],['assists','صناع اللعب'],['cs','كلين شيت']];
+const qp=new URLSearchParams(location.search);
+let id=+qp.get('id')||IDS[0],tab=['m','t','goals','assists','cs'].includes(qp.get('tab'))?qp.get('tab'):'m',sub='f';
+let T={},S={},M={},names={};
+const logo=(i,v)=>TIMG+(v||1)+'/Competitors/'+i;
+function go(i,t){id=i;if(t)tab=t;history.pushState(null,'','?id='+id+'&tab='+tab);paint();load()}
+addEventListener('popstate',()=>{const qp=new URLSearchParams(location.search);id=+qp.get('id')||IDS[0];const nt=qp.get('tab');tab=['m','t','goals','assists','cs'].includes(nt)?nt:'m';paint();load()});
+function paint(){
+  document.getElementById('chips').innerHTML=IDS.map(i=>`<button class="${i===id?'on':''}" onclick="go(${i})">${esc(names[i]||'...')}</button>`).join('');
+  document.getElementById('tabs').innerHTML=TABS.map(k=>`<button class="${k[0]===tab?'on':''}" onclick="tab='${k[0]}';history.pushState(null,'','?id='+id+'&tab='+tab);paint()">${k[1]}</button>`).join('');
+  const head=`<div class="sec-head"><img class="cl" src="${CIMG}${id}" onerror="this.style.display='none'" alt=""><h2>${esc(names[id]||'')}</h2></div>`;
+  let h=`<div class="sec">${head}`;
+  if(tab==='m')h+=matches();else if(tab==='t')h+=table();else h+=stats();
+  document.getElementById('app').innerHTML=h+'</div>';
+}
+function mrow(g){
+  const hc=g.homeCompetitor,ac=g.awayCompetitor,done=g.statusGroup>=3||g.statusGroup===4,live=g.statusGroup===3;
+  const started=hc.score>=0&&ac.score>=0;
+  const d=new Date(g.startTime);
+  const tm=d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
+  const mid=started?`<b>${hc.score} - ${ac.score}</b><small>${esc(g.statusText||'')}</small>`:`<b>${tm}</b><small>${esc(g.statusText||'')}</small>`;
+  const row=`<div class="m"><div class="tn"><img src="${logo(hc.id,hc.imageVersion)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(hc.name)}</span></div><div class="sc">${mid}</div><div class="tn a"><img src="${logo(ac.id,ac.imageVersion)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(ac.name)}</span></div></div>`;
+  if(g.statusGroup>=4)return `<div class="mwrap fin" onclick="tgl(this,${g.id})">${row}<div class="scr"></div></div>`;
+  return `<div class="mwrap">${row}</div>`;
+}
+async function tgl(el,gid){
+  const s=el.querySelector('.scr');
+  if(s.style.display==='flex'){s.style.display='none';return}
+  s.style.display='flex';
+  if(s.dataset.ok)return;
+  s.innerHTML='<div class="ld">جاري التحميل…</div>';
+  try{
+    const d=await fetch(GD+gid).then(x=>x.json());
+    const g=d.game,mem={};(g.members||[]).forEach(m=>mem[m.id]=m.name);
+    const goals=(g.events||[]).filter(e=>e.eventType&&e.eventType.id===1);
+    const side=cid=>goals.filter(e=>e.competitorId===cid).map(e=>`<div class="g"><span>⚽ ${esc(mem[e.playerId]||'')}</span><small>${esc(e.gameTimeDisplay)}</small></div>`).join('');
+    s.innerHTML=`<div class="c">${side(g.homeCompetitor.id)}</div><div class="c a">${side(g.awayCompetitor.id)}</div>`;
+    s.dataset.ok=1;
+  }catch(e){s.innerHTML='<div class="ld">مفيش تفاصيل متاحة.</div>'}
+}
+function matches(){
+  const m=M[id];if(!m)return '<p class="state">جاري التحميل…</p>';
+  let h=`<div class="sub"><button class="${sub==='f'?'on':''}" onclick="sub='f';paint()">الجاي</button><button class="${sub==='r'?'on':''}" onclick="sub='r';paint()">النتايج</button></div>`;
+  const list=(sub==='f'?m.f:m.r);
+  if(!list.length)return h+'<p class="state">مفيش ماتشات هنا.</p>';
+  let last='';
+  list.forEach(g=>{const day=new Date(g.startTime).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Cairo'});
+    if(day!==last){h+=`<div class="dt">${day}</div>`;last=day}h+=mrow(g)});
+  return h;
+}
+function table(){
+  const c=T[id];if(!c)return '<p class="state">جاري التحميل…</p>';
+  if(!c.groups.length)return '<p class="state">مفيش ترتيب متاح.</p>';
+  let h='';
+  c.groups.forEach(g=>{
+    if(c.groups.length>1)h+=`<div class="grp">${esc(g.name)}</div>`;
+    h+='<table><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>فرق</th><th>نقاط</th></tr>'+g.rows.map((r,i)=>`<tr class="${i<4&&c.groups.length===1&&g.rows.length>8||i<2&&g.rows.length<=4?'top':''}"><td><span class="pos">${r.pos}</span></td><td class="team"><div class="tm"><img src="${logo(r.tid,r.iv)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(r.team)}</span></div></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf-r.ga}</td><td class="pts">${r.pts}</td></tr>`).join('')+'</table>';
+  });
+  return h;
+}
+function stats(){
+  const c=S[id];if(!c)return '<p class="state">جاري التحميل…</p>';
+  const rows=c[tab]||[];
+  if(!rows.length)return '<p class="state">مفيش بيانات للقسم ده لسه.</p>';
+  return '<table><tr><th>#</th><th style="text-align:right">اللاعب</th><th>العدد</th></tr>'+rows.map((r,i)=>`<tr class="${i<3?'top':''}"><td><span class="pos">${i+1}</span></td><td class="team"><div class="pl"><img class="p" loading="lazy" src="${AIMG}${r.piv}/Athletes/${r.pid}" alt="" onerror="this.style.visibility='hidden'"><div>${esc(r.name)}<small class="t"><img loading="lazy" src="${TIMG}${r.tiv}/Competitors/${r.tid}" alt="" onerror="this.style.display='none'"> ${esc(r.team)}</small></div></div></td><td class="n">${r.v}</td></tr>`).join('')+'</table>';
+}
+async function load(){
+  if(M[id])return;
+  try{
+    const [f,r]=await Promise.all([fetch(G+'fixtures/'+Q+id).then(x=>x.json()),fetch(G+'results/'+Q+id).then(x=>x.json())]);
+    const by=(a,b)=>new Date(a.startTime)-new Date(b.startTime);
+    const now=Date.now();
+    M[id]={f:(f.games||[]).filter(g=>g.statusGroup<4||new Date(g.startTime)>now).sort(by),r:(r.games||[]).filter(g=>g.statusGroup>=4||new Date(g.startTime)<=now).sort((a,b)=>-by(a,b))};
+    if(!M[id].f.length&&M[id].r.length)sub='r';
+  }catch(e){M[id]={f:[],r:[]}}
+  try{
+    const s=await fetch(SD+Q+id).then(x=>x.json());
+    const ARL=['أ','ب','ج','د','هـ','و','ز','ح'];
+    const mapRows=arr=>arr.map((rw,i)=>({pos:rw.position||i+1,tid:rw.competitor.id,iv:rw.competitor.imageVersion,team:rw.competitor.name,p:rw.gamePlayed,w:rw.gamesWon,d:rw.gamesEven,l:rw.gamesLost,gf:rw.for,ga:rw.against,pts:rw.points}));
+    const groups=[];
+    (s.standings||[]).filter(st=>st.rows&&st.rows.length).forEach(st=>{
+      const gs=[];let cur=null;
+      st.rows.forEach(rw=>{if(rw.position===1||!cur){cur=[];gs.push(cur)}cur.push(rw)});
+      const played=gs.filter(g=>g.some(r=>r.gamePlayed>0));
+      (played.length?played:gs).forEach((gr,i)=>groups.push({name:gs.length>1?'المجموعة '+(ARL[i]||i+1):st.displayName,rows:mapRows(gr)}));
+    });
+    T[id]={groups};
+    if(groups.length===1&&groups[0].name&&!names[id])names[id]=groups[0].name;
+  }catch(e){T[id]={groups:[]}}
+  paint();
+}
+paint();
+fetch('/api/stats').then(r=>r.json()).then(s=>{
+  (s.comps||[]).forEach(c=>{S[c.id]=c;if(!names[c.id])names[c.id]=c.name});
+  paint();
+}).catch(()=>{});
+load();
+</script>
+</body>
+</html>
