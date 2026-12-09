@@ -50,7 +50,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;t
 <label>الخلفية (اختار من الصور، أو ارفع صورة بتاعتك)</label><div id="bgp" class="bgp"></div><input type="file" id="bf" accept="image/*" style="margin-top:8px"><div id="bsrow" style="display:none;margin-top:6px"><label>حجم الخلفية — واسحبها على البوستر لتحريكها</label><input type="range" id="bs" min="60" max="250" value="100"></div>
 <p class="note">دوس على أي لاعب عشان تختاره، واسحبه لتحركه. المحدد ليه إطار متقطع.</p><p class="note" style="font-size:11px">صور الخلفيات من Wikimedia Commons: Biso (CC BY 4.0)، FromMorningToMidnight (CC BY 4.0)، Kruczek89 (CC BY-SA 3.0)، Triplespace (CC BY-SA 4.0)، Luigi936 (CC BY 4.0). تم قص الصور وتغميقها.</p></div>
 <div class="card"><h2>البوستر</h2><canvas id="cv" width="1080" height="1350"></canvas><button class="primary" id="dl">حفظ البوستر</button><p class="note" id="msg"></p></div>
-<div class="card" id="daycard"><h2>بوستر ماتشات اليوم كلها</h2><p class="sub">بياخد اليوم المختار فوق (امبارح/النهارده/بكرة). القناة والمعلق بيتجابوا لوحدهم من يلا شووت وفي الجول لو موجودين. اللي مش موجود بيفضل فاضي ومبيظهرش، وتقدر تكتبه بنفسك.</p><p class="note" id="tvs2" style="margin:0 0 6px">القناة والمعلق: بيتحملوا لما تدوس الزرار.</p><button id="tvr2" style="display:none;margin-bottom:8px">إعادة المحاولة</button><div class="days" id="sty"><button data-s="rows" class="on">ستايل لوجو القنوات</button><button data-s="rowsnl">شكل اخضر بدون لوجو</button><button data-s="ysm">زي بوستر الأحد</button><button data-s="pill">شكل الأندية (كبسولات)</button><button data-s="card">شكل البطاقات (أخضر)</button><button data-s="plain">شكل عادي</button></div><button class="primary" id="mk">جهّز بوستر اليوم</button><div id="rows"></div><canvas id="cv2" width="1080" height="1000" style="margin-top:12px;display:none"></canvas><button class="primary" id="dl2" style="display:none">حفظ بوستر اليوم</button></div>
+<div class="card" id="daycard"><h2>بوستر ماتشات اليوم كلها</h2><p class="sub">بياخد اليوم المختار فوق (امبارح/النهارده/بكرة). القناة والمعلق بيتجابوا لوحدهم من يلا شووت وفي الجول لو موجودين. اللي مش موجود بيفضل فاضي ومبيظهرش، وتقدر تكتبه بنفسك.</p><p class="note" id="tvs2" style="margin:0 0 6px">القناة والمعلق: بيتحملوا لما تدوس الزرار.</p><button id="tvr2" style="display:none;margin-bottom:8px">إعادة المحاولة</button><div class="days" id="sty"><button data-s="rows" class="on">ستايل لوجو القنوات</button><button data-s="rowsnl">شكل اخضر بدون لوجو</button><button data-s="ysm">بوستر 3</button><button data-s="pill">شكل الأندية (كبسولات)</button><button data-s="card">شكل البطاقات (أخضر)</button><button data-s="plain">شكل عادي</button></div><button class="primary" id="mk">جهّز بوستر اليوم</button><div id="rows"></div><canvas id="cv2" width="1080" height="1000" style="margin-top:12px;display:none"></canvas><button class="primary" id="dl2" style="display:none">حفظ بوستر اليوم</button></div>
 </div>
 <script>
 const API='https://webws.365scores.com/web',P='appTypeId=5&langId=27&timezoneName=Africa/Cairo&userCountryId=21';
@@ -678,11 +678,10 @@ async function drawRows(rows){
    {
     const _items=[];
     _pairs.forEach(l=>{
-     const k=chLogoKey(l.ch||'');const im=(window.NOLOGO?null:(k&&CHL[k]?CHL[k]:null));
+     const k=chLogoKey(l.ch||'');const im=k&&CHL[k]?CHL[k]:null;
      const co=(l.co&&l.co.trim()&&l.co.trim()!=='-')?l.co.trim():'';
      if(im)_items.push({im,k});
-     if(window.NOLOGO){if(l.ch)_items.push({t:String(l.ch).replace(/^bein\s*sports?\s*/i,'beIN ').replace(/\s*HD$/i,'').replace(/\s+/g,' ').trim()});}
-     else if(!im&&l.ch)_items.push({t:l.ch});
+     if(!im&&l.ch)_items.push({t:l.ch});
      if(co)_items.push({t:'\u0627\u0644\u0645\u0639\u0644\u0642: '+co});
     });
     if(_items.length){
@@ -700,6 +699,49 @@ async function drawRows(rows){
   y+=LG;
  });
  txtAt(x,'YSM SPORTS \u2022 @YSMSPRZ',WW/2,h-FOOT/2,18,{dir:'ltr',w:800,c:WB?'#0f8a4a':'#22e06b',max:500});
+}
+async function drawRowsPlain(rows){
+ const WW=960,HEAD=92,LH=40,LG=12,RH=46,FOOT=56;
+ const lgs=[...new Set(rows.map(r=>r.cid))];
+ const NLr=r=>{const L=rowLines(r);return L?L.length:1},RHr=r=>Math.max(RH,16+NLr(r)*26);const h=Math.max(1200,HEAD+lgs.length*(LH+LG)+rows.reduce((a,r)=>a+RHr(r),0)+FOOT);
+ const sc=Math.min(2,Math.sqrt(14e6/(WW*h)));
+ const c2=$('cv2');c2.width=Math.round(WW*sc);c2.height=Math.round(h*sc);const x=c2.getContext('2d');x.scale(sc,sc);
+ const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a2a1a');g.addColorStop(.18,'#06170f');g.addColorStop(1,'#030d08');x.fillStyle=g;x.fillRect(0,0,WW,h);
+ const dayWord='اليوم';
+ txtAt(x,'YSM SPORTS',24,38,30,{al:'left',dir:'ltr',w:900,c:'#22e06b',max:300});
+ txtAt(x,'@YSMSPRZ',24,62,15,{al:'left',dir:'ltr',w:700,c:'rgba(200,240,215,.85)',max:200});
+ txtAt(x,'مباريات '+dayWord,936,36,42,{al:'right',max:700,w:900});
+ const dw=txtAt(x,D.dateLabel||'',936,68,17,{al:'right',max:520,w:600,c:'rgba(200,240,215,.85)'});
+ {const fx=936-dw-12-26,fy=60;x.fillStyle='#ce1126';x.fillRect(fx,fy,26,6);x.fillStyle='#fff';x.fillRect(fx,fy+6,26,6);x.fillStyle='#000';x.fillRect(fx,fy+12,26,6);}
+ const PAL=['#f0566b','#2fb3ff','#ff9b3d','#f5c518','#22e06b','#a78bfa','#14b8a6','#ec4899'];
+ const SP=s=>(s||'').split(/\s*(?:\+|\/|،|\||\n)\s*/).map(v=>v.trim().replace(/\s*HD$/i,'').replace(/^bein\s*sports?\s*/i,'beIN ')).filter(Boolean).slice(0,3);
+ const pill=(t,right,col)=>{x.save();x.font='700 15px CA';const w2=Math.min(190,x.measureText(t).width+30);const px=right-w2;return {w:w2,draw:(cy)=>{x.save();x.fillStyle='rgba(8,50,30,.9)';x.strokeStyle='rgba(60,200,120,.45)';x.lineWidth=1.2;x.beginPath();x.roundRect(px,cy-15,w2,30,15);x.fill();x.stroke();x.restore();txtAt(x,t,px+w2/2,cy+1,15,{w:700,max:w2-18,c:col});}};};
+ let y=HEAD,li=0;
+ lgs.forEach(cid=>{const rs=rows.filter(r=>r.cid===cid),f=rs[0],acc=PAL[li++%PAL.length];
+  x.save();x.fillStyle='rgba(16,60,38,.6)';x.strokeStyle='rgba(60,200,120,.35)';x.lineWidth=1.5;x.beginPath();x.roundRect(24,y,912,LH,12);x.fill();x.stroke();x.restore();
+  x.fillStyle=acc;x.beginPath();x.roundRect(30,y+11,5,18,2);x.fill();
+  const li2=f.lll||f.ll;let nx=916;if(li2){const [w,hh]=fit(li2,34,30);x.drawImage(li2,902-w,y+LH/2-hh/2,w,hh);nx=902-w-10;}
+  txtAt(x,f.cn,nx,y+LH/2+1,21,{al:'right',max:640,w:800});
+  y+=LH;
+  rs.forEach(r=>{const rh=RHr(r),cy=y+rh/2;
+   x.fillStyle='rgba(255,255,255,.07)';x.fillRect(24,y+rh-1,912,1);
+   x.save();x.font='800 20px CA';const tw=x.measureText(r.tm).width;const pw=Math.max(76,tw+22);
+   x.fillStyle='rgba(8,70,40,.9)';x.strokeStyle='rgba(60,200,120,.6)';x.lineWidth=1.2;x.beginPath();x.roundRect(934-pw,cy-16,pw,32,8);x.fill();x.stroke();x.restore();
+   txtAt(x,r.tm,934-pw/2,cy+1,20,{dir:'ltr',w:800,c:'#5cf0a0',max:pw-10});
+   if(r.hl){const [w,hh]=fit(r.hl,32,32);x.drawImage(r.hl,836-w/2,cy-hh/2,w,hh);}
+   txtAt(x,r.hn,814,cy+1,20,{al:'right',max:150});
+   txtAt(x,'vs',646,cy+1,13,{dir:'ltr',w:800,c:'#22e06b',max:30});
+   if(r.al){const [w,hh]=fit(r.al,32,32);x.drawImage(r.al,610-w/2,cy-hh/2,w,hh);}
+   txtAt(x,r.an,588,cy+1,20,{al:'right',max:150});
+   const L=rowLines(r);
+   if(L){L.forEach((l,i)=>tvLineX(x,l,425,cy+(i-(L.length-1)/2)*26,15,'right',395));}
+   else{let px=425;
+   SP(r.ch).forEach(t=>{const p=pill(t,px,'#d6f5e3');p.draw(cy);px-=p.w+6;});
+   SP(r.co).forEach(t=>{const p=pill(t,px,'#ffe3b3');p.draw(cy);px-=p.w+6;});}
+   y+=rh;});
+  y+=LG;
+ });
+ txtAt(x,'YSM SPORTS \u2022 @YSMSPRZ',WW/2,h-FOOT/2,18,{dir:'ltr',w:800,c:'#22e06b',max:500});
 }
 async function drawCardOld(rows){
  const HEAD=250,CH=96,CG=26,FOOT=120;const RHf=r=>(r.ch||r.co)?186:118;
@@ -760,7 +802,7 @@ function pillRow(x,T,r,y){const cy=y+40,ph=66;
 async function drawDay(){W=1080;H=1350;
  await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA')]);try{await CHLP;}catch(e){}if(!ylogoImg)ylogoImg=await load($('ylogo').src);
  const rows=D.rows.filter(r=>r.on).map(r=>(r.hm||r.am)?{...r,hn:r.hm?__DASH:r.hn,hl:r.hm?null:r.hl,an:r.am?__DASH:r.an,al:r.am?null:r.al}:r);if(!rows.length){const c2=$('cv2');c2.width=W;c2.height=300;const x=c2.getContext('2d');bgFor(x,300);x.fillStyle='#fff';x.font='700 40px CA';x.textAlign='center';x.direction='rtl';x.fillText('مفيش ماتشات متحددة',W/2,150);return;}
- if(D.style==='ysm'){await drawYsm(rows);return;}if(D.style==='rowsnl'){window.NOLOGO=true;try{await drawRows(rows);}finally{window.NOLOGO=false;}return;}if(D.style==='rows'){window.WROWS=true;try{await drawRows(rows);}finally{window.WROWS=false;}return;}if(D.style==='card'){await drawCardOld(rows);return;}
+ if(D.style==='ysm'){await drawYsm(rows);return;}if(D.style==='rowsnl'){window.NOLOGO=true;try{await drawRowsPlain(rows);}finally{window.NOLOGO=false;}return;}if(D.style==='rows'){window.WROWS=true;try{await drawRows(rows);}finally{window.WROWS=false;}return;}if(D.style==='card'){await drawCardOld(rows);return;}
  const pill=D.style==='pill';window.__dayMark=!pill;const HEAD=pill?218:330,LG=pill?80:110,RW=pill?84:150,FOOT=pill?120:140;
  const lgs=[...new Set(rows.map(r=>r.cid))];
  const h=HEAD+lgs.length*LG+rows.length*RW+FOOT;
