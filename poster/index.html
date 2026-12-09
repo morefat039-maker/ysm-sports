@@ -716,7 +716,8 @@ async function drawCardOld(rows){
    const pill=(t,right,col)=>{x.save();x.font='700 28px CA';const w2=Math.min(700,x.measureText(t).width+56);const px=right?1004-w2:76;
     x.fillStyle='rgba(8,50,30,.9)';x.strokeStyle='rgba(60,200,120,.4)';x.lineWidth=2;x.beginPath();x.roundRect(px,cy2-24,w2,48,24);x.fill();x.stroke();x.restore();
     txtAt(x,t,px+w2/2,cy2+1,28,{w:600,max:w2-28,c:col});};
-   const cmb=[r.ch,r.co?('\u0627\u0644\u0645\u0639\u0644\u0642: '+r.co):''].filter(Boolean).join(' \u2022 ');
+   const _co=(r.co&&r.co.trim()&&r.co.trim()!=='-')?r.co.trim():'';
+   const cmb=[r.ch,_co?('\u0627\u0644\u0645\u0639\u0644\u0642: '+_co):''].filter(Boolean).join(' \u2022 ');
    if(cmb)pill(cmb,true,'#e8fff2');
    yy+=RHf(r);});
   y+=ch+CG;
