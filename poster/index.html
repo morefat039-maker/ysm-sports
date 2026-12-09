@@ -601,7 +601,7 @@ async function drawYsm(rows){
  bgFor(x,h);
  const dayWord='اليوم';
  x.save();x.fillStyle='rgba(255,255,255,.07)';x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=1.5;x.beginPath();x.roundRect(976,22,84,84,18);x.fill();x.stroke();x.restore();
- if(ylogoImg){const w=64,hh=w*ylogoImg.height/ylogoImg.width;x.drawImage(ylogoImg,1018-w/2,64-hh/2,w,hh);}
+ if(MARK.complete&&MARK.naturalWidth){const lw=74,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor='rgba(56,140,255,.95)';x.shadowBlur=18;x.drawImage(MARK,1018-lw/2,64-lh/2,lw,lh);x.shadowBlur=9;x.drawImage(MARK,1018-lw/2,64-lh/2,lw,lh);x.restore();}
  txtAt(x,'MATCHDAY \u2022 '+new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric'}).format(D.date||new Date()),26,42,20,{al:'left',w:600,max:340,dir:'ltr',c:'rgba(255,255,255,.55)'});
  txtAt(x,'مباريات '+dayWord,540,58,44,{max:760,w:800});
  txtAt(x,'القنوات الناقلة والمعلقين \u2022 بتوقيت القاهرة \u2022 '+(D.dateLabel||''),540,102,22,{max:820,w:600,c:'rgba(255,255,255,.75)'});
@@ -647,8 +647,8 @@ async function drawRows(rows){
  const c2=$('cv2');c2.width=Math.round(WW*sc);c2.height=Math.round(h*sc);const x=c2.getContext('2d');x.scale(sc,sc);
  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a2a1a');g.addColorStop(.18,'#06170f');g.addColorStop(1,'#030d08');x.fillStyle=g;x.fillRect(0,0,WW,h);
  const dayWord='اليوم';
- txtAt(x,'YSM SPORTS',24,38,30,{al:'left',dir:'ltr',w:900,c:'#22e06b',max:300});
- txtAt(x,'@YSMSPRZ',24,62,15,{al:'left',dir:'ltr',w:700,c:'rgba(200,240,215,.85)',max:200});
+ if(MARK.complete&&MARK.naturalWidth){const lw=150,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor='rgba(56,140,255,.95)';x.shadowBlur=22;x.drawImage(MARK,24,10,lw,lh);x.shadowBlur=11;x.drawImage(MARK,24,10,lw,lh);x.restore();}
+ 
  txtAt(x,'مباريات '+dayWord,936,36,42,{al:'right',max:700,w:900});
  const dw=txtAt(x,D.dateLabel||'',936,68,17,{al:'right',max:520,w:600,c:'rgba(200,240,215,.85)'});
  {const fx=936-dw-12-26,fy=60;x.fillStyle='#ce1126';x.fillRect(fx,fy,26,6);x.fillStyle='#fff';x.fillRect(fx,fy+6,26,6);x.fillStyle='#000';x.fillRect(fx,fy+12,26,6);}
@@ -690,8 +690,8 @@ async function drawCardOld(rows){
  const c2=$('cv2');c2.width=Math.round(W*sc);c2.height=Math.round(h*sc);const x=c2.getContext('2d');x.scale(sc,sc);
  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a2a1a');g.addColorStop(.18,'#06170f');g.addColorStop(1,'#030d08');x.fillStyle=g;x.fillRect(0,0,W,h);
  const dayWord='اليوم';
- txtAt(x,'YSM SPORTS',80,62,46,{al:'left',dir:'ltr',w:900,c:'#22e06b',max:420});
- if(ylogoImg){const w=170,hh=w*ylogoImg.height/ylogoImg.width;x.save();x.beginPath();x.roundRect(850,36,170,hh,24);x.clip();x.drawImage(ylogoImg,850,36,w,hh);x.restore();}
+ if(MARK.complete&&MARK.naturalWidth){const lw=220,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor='rgba(56,140,255,.95)';x.shadowBlur=28;x.drawImage(MARK,80,26,lw,lh);x.shadowBlur=14;x.drawImage(MARK,80,26,lw,lh);x.restore();}
+ 
  txtAt(x,'مباريات '+dayWord,820,150,70,{al:'right',max:760,w:800});
  txtAt(x,'القنوات الناقلة والمعلقين \u2022 بتوقيت القاهرة \u2022 '+(D.dateLabel||''),1020,222,30,{al:'right',max:960,w:600,c:'rgba(200,240,215,.85)'});
  const PAL=['#f0566b','#2fb3ff','#ff9b3d','#f5c518','#22e06b','#a78bfa','#14b8a6','#ec4899'];
