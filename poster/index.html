@@ -678,8 +678,8 @@ async function drawRows(rows){
    const _txt=[(r.ch||'').trim(),_co?('\u0627\u0644\u0645\u0639\u0644\u0642: '+_co):''].filter(Boolean).join('  \u2022  ');
    if(_txt){
     let _x0=28;
-    _logos.forEach(_im=>{const _h=15,_wd=Math.min(76,_h*_im.width/_im.height);x.drawImage(_im,_x0,cy-_h/2,_wd,_h);_x0+=_wd+7;});
-    txtAt(x,_txt,_x0,cy+1,13,{al:'left',w:700,c:'#d6f5e3',max:470-_x0});
+    _logos.forEach(_im=>{const _h=15,_wd=Math.min(64,_h*_im.width/_im.height);x.drawImage(_im,_x0,cy-_h/2,_wd,_h);_x0+=_wd+7;});
+    txtAt(x,_txt,_x0,cy+1,13,{al:'left',w:700,c:'#d6f5e3',max:452-_x0});
    }}
    y+=rh;});
   y+=LG;
