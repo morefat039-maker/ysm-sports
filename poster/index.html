@@ -367,7 +367,7 @@ function bodyLay(){
   if(S.ll){const _s=trimImg(S.ll)||S.ll;const [w,h]=fit(_s,64*K,64*K);ctx.drawImage(_s,467*K-w/2,277*K-h/2,w,h);}
   SP((S.cmp||'UEFA Champions League').toUpperCase(),463*K,347*K,18*K,261*K,'rgba(255,255,255,.95)',500);
   const cxL=301*K, cxR=630*K, cy=510*K;
-  const dr=(im,cx)=>{const t=trimImg(im);if(!t)return;const [w,h]=fit(t,200*K,278*K);ctx.drawImage(t,cx-w/2,cy-h/2,w,h);};
+  const dr=(im,cx)=>{const t=trimImg(im);if(!t)return;const [w,h]=fit(t,234*K,324*K);ctx.drawImage(t,cx-w/2,cy-h/2,w,h);};
   dr(S.al,cxL);dr(S.hl,cxR);
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='ltr';ctx.font=`italic 900 ${40*K}px OS`;ctx.lineJoin='round';ctx.lineWidth=5*K;ctx.strokeStyle='#3a2606';ctx.strokeText('VS',460*K,515*K);ctx.fillStyle='#f2c14e';ctx.fillText('VS',460*K,515*K);ctx.restore();
   SP((S.aen||'').toUpperCase(),302*K,694*K,40*K,191*K,'#fff',700);
