@@ -668,7 +668,7 @@ async function drawRows(rows){
    x.fillStyle=WB?'rgba(0,50,25,.14)':'rgba(255,255,255,.07)';x.fillRect(24,y+rh-1,912,1);
    x.save();x.font='800 20px CA';const tw=x.measureText(r.tm).width;const pw=Math.max(76,tw+22);
    x.fillStyle='rgba(8,70,40,.9)';x.strokeStyle='rgba(60,200,120,.6)';x.lineWidth=1.2;x.beginPath();x.roundRect(655-pw/2,cy-16,pw,32,8);x.fill();x.stroke();x.restore();
-   txtAt(x,r.tm,655,cy+1,20,{dir:'ltr',w:800,c:'#5cf0a0',max:pw-10});
+   txtAt(x,r.tm,655,cy+1,20,{dir:'ltr',w:800,c:WB?'#ffffff':'#5cf0a0',max:pw-10});
    if(r.hl){const [w,hh]=fit(r.hl,32,32);x.drawImage(r.hl,866-w/2,cy-hh/2,w,hh);}
    txtAt(x,r.hn,844,cy+1,20,{al:'right',max:130,c:WB?'#10241a':'#fff'});
    if(r.al){const [w,hh]=fit(r.al,32,32);x.drawImage(r.al,566-w/2,cy-hh/2,w,hh);}
