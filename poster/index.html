@@ -68,6 +68,13 @@ function renderPls(){const d=$('pls');d.innerHTML='';S.players.forEach((p,i)=>{c
 function drawP(p){const [w,h]=pDim(p);ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=34;ctx.drawImage(p.img,p.x-w/2,p.y-h,w,h);ctx.restore();}
 function load(src){if(!src)return Promise.resolve(null);if(cache[src])return cache[src];return cache[src]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});}
 function loadRemote(u){if(cache[u])return cache[u];return cache[u]=fetch(u).then(r=>r.blob()).then(b=>load(URL.createObjectURL(b))).catch(()=>null);}
+const TRIMC=new Map();
+function trimImg(im){if(!im)return null;if(TRIMC.has(im))return TRIMC.get(im);let out=im;
+ try{const w=im.width,h=im.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');c.drawImage(im,0,0);const d=c.getImageData(0,0,w,h).data;let x0=w,x1=-1,y0=h,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(d[(y*w+x)*4+3]>25){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  if(x1>=x0&&y1>=y0){const c2=document.createElement('canvas');c2.width=x1-x0+1;c2.height=y1-y0+1;c2.getContext('2d').drawImage(cv,x0,y0,c2.width,c2.height,0,0,c2.width,c2.height);out=c2;}
+ }catch(e){}
+ TRIMC.set(im,out);return out;}
 const S={hn:'',an:'',tm:'',ch:'',co:'',hl:null,al:null,ll:null,players:[],sel:-1,bg:null,tst:0,tco:0,lay:0,chmode:1,cobeside:true,cutm:'wide'};
 const TC=[['#fff','#8f1230'],['#ffd75e','#7a4d00'],['#8affa3','#0d5c2e'],['#ff6b6b','#5c0d0d'],['#8ecfff','#0d3a5c'],['#e8c8ff','#3d0d5c'],['#151515','#f2f2f2']];
 
@@ -357,10 +364,10 @@ function bodyLay(){
  if(S.bgKey==='ysmlogo'&&L!==8&&L!==9){
   const K=W/927;
   const SP=(t,cx,y,size,targetW,col,wt)=>{ctx.save();ctx.font=`${wt||600} ${size}px OS`;ctx.fillStyle=col;ctx.textAlign='left';ctx.textBaseline='middle';ctx.direction='ltr';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=8;const ch=[...t];let nat=0;for(const c of ch)nat+=ctx.measureText(c).width;let tr=ch.length>1?(targetW-nat)/(ch.length-1):0;let x=cx-(nat+tr*(ch.length-1))/2;for(const c of ch){ctx.fillText(c,x,y);x+=ctx.measureText(c).width+tr;}ctx.restore();};
-  if(S.ll){const [w,h]=fit(S.ll,66*K,66*K);ctx.drawImage(S.ll,467*K-w/2,277*K-h/2,w,h);}
+  if(S.ll){const _s=trimImg(S.ll)||S.ll;const [w,h]=fit(_s,64*K,64*K);ctx.drawImage(_s,467*K-w/2,277*K-h/2,w,h);}
   SP((S.cmp||'UEFA Champions League').toUpperCase(),463*K,347*K,18*K,261*K,'rgba(255,255,255,.95)',500);
   const cxL=301*K, cxR=630*K, cy=510*K;
-  const dr=(im,cx)=>{if(!im)return;const [w,h]=fit(im,202*K,276*K);ctx.drawImage(im,cx-w/2,cy-h/2,w,h);};
+  const dr=(im,cx)=>{const t=trimImg(im);if(!t)return;const [w,h]=fit(t,200*K,278*K);ctx.drawImage(t,cx-w/2,cy-h/2,w,h);};
   dr(S.al,cxL);dr(S.hl,cxR);
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='ltr';ctx.font=`italic 900 ${40*K}px OS`;ctx.lineJoin='round';ctx.lineWidth=5*K;ctx.strokeStyle='#3a2606';ctx.strokeText('VS',460*K,515*K);ctx.fillStyle='#f2c14e';ctx.fillText('VS',460*K,515*K);ctx.restore();
   SP((S.aen||'').toUpperCase(),302*K,694*K,40*K,191*K,'#fff',700);
