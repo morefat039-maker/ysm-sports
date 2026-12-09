@@ -678,11 +678,12 @@ async function drawRows(rows){
    {
     const _items=[];
     _pairs.forEach(l=>{
-     const k=chLogoKey(l.ch||'');const im=k&&CHL[k]?CHL[k]:null;
+     const k=chLogoKey(l.ch||'');const im=(window.NOLOGO?null:(k&&CHL[k]?CHL[k]:null));
      const co=(l.co&&l.co.trim()&&l.co.trim()!=='-')?l.co.trim():'';
      if(im)_items.push({im,k});
-     if(co)_items.push({t:'\u0627\u0644\u0645\u0639\u0644\u0642: '+co});
+     if(window.NOLOGO){if(l.ch)_items.push({t:String(l.ch).replace(/^bein\s*sports?\s*/i,'beIN ').replace(/\s*HD$/i,'').replace(/\s+/g,' ').trim()});}
      else if(!im&&l.ch)_items.push({t:l.ch});
+     if(co)_items.push({t:'\u0627\u0644\u0645\u0639\u0644\u0642: '+co});
     });
     if(_items.length){
      const _h=_pairs.length>1?12:15,_gap=6;
