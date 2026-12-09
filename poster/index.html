@@ -751,7 +751,7 @@ async function drawDay(){W=1080;H=1350;
  const T=(t,px,py,size,o={})=>{x.save();x.font=`${o.w||800} ${size}px CA`;x.textAlign=o.al||'center';x.textBaseline='middle';x.direction=o.dir||'rtl';x.fillStyle=o.c||'#fff';x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=10;x.shadowOffsetY=2;let s=size;while(x.measureText(t).width>(o.max||300)&&s>16){s-=2;x.font=`${o.w||800} ${s}px CA`;}x.fillText(t,px,py);x.restore();};
  if(pill){x.save();x.fillStyle='#0b0b0e';x.beginPath();x.roundRect(30,30,W-60,150,34);x.fill();const g=x.createLinearGradient(0,50,0,200);g.addColorStop(0,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,.08)');x.fillStyle=g;x.beginPath();x.roundRect(30,30,W-60,150,34);x.fill();x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.stroke();x.restore();
    if(MARK.complete&&MARK.naturalWidth){const lw=236,lh=lw*MARK.height/MARK.width,lx=62,ly=105-lh/2;x.save();x.shadowColor='rgba(56,140,255,.95)';x.shadowBlur=26;x.drawImage(MARK,lx,ly,lw,lh);x.shadowBlur=13;x.drawImage(MARK,lx,ly,lw,lh);x.restore();}
-   T('مباريات اليوم',640,78,66,{max:500});T(D.dateLabel||D.dayLabel,640,140,40,{max:500,w:700});}
+   T('مباريات اليوم',700,78,66,{max:500});T(D.dateLabel||D.dayLabel,700,140,40,{max:500,w:700});}
  else{titleAt(x,'MATCH DAY',W/2,130,150);
  T(D.dayLabel,W/2,250,64,{max:800});}
  let y=HEAD;
