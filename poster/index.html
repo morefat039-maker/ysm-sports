@@ -675,17 +675,24 @@ async function drawRows(rows){
    {
    const _pairs=((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(l=>l&&(l.ch||l.co)).slice(0,2);
    {
-    const _lh=_pairs.length>1?10:15;
-    let _x0=28;
-    const _fit=(t,size)=>{if(!t)return;const maxw=Math.max(60,414-_x0);x.save();x.font='700 '+size+'px CA';let s2=size;while(s2>9&&x.measureText(t).width>maxw){s2-=1;x.font='700 '+s2+'px CA';}let tt=t;if(x.measureText(tt).width>maxw){while(tt.length>2&&x.measureText(tt+'\u2026').width>maxw)tt=tt.slice(0,-1);tt=tt+'\u2026';}x.textAlign='left';x.textBaseline='middle';x.direction='rtl';x.fillStyle='#d6f5e3';x.fillText(tt,_x0,cy+1);const wd=x.measureText(tt).width;x.restore();_x0+=wd;};
-    _pairs.forEach((l,i)=>{
+    const _items=[];
+    _pairs.forEach(l=>{
      const k=chLogoKey(l.ch||'');const im=k&&CHL[k]?CHL[k]:null;
-     if(i){_fit(' \u2022 ',12);_x0+=4;}
-     if(im){const _wd=_lh*im.width/im.height;if(_x0+_wd<410){x.drawImage(im,_x0,cy-_lh/2,_wd,_lh);_x0+=_wd+6;}}
-     const _c=(l.co&&l.co.trim()&&l.co.trim()!=='-')?l.co.trim():'';
-     if(_c)_fit('\u0627\u0644\u0645\u0639\u0644\u0642: '+_c,12);
-     else if(!im&&l.ch)_fit(l.ch,12);
+     const co=(l.co&&l.co.trim()&&l.co.trim()!=='-')?l.co.trim():'';
+     if(im)_items.push({im});
+     if(co)_items.push({t:'\u0627\u0644\u0645\u0639\u0644\u0642: '+co});
+     else if(!im&&l.ch)_items.push({t:l.ch});
     });
+    if(_items.length){
+     const _h=_pairs.length>1?12:15,_gap=6;
+     const _measure=fs=>_items.reduce((a,it,i)=>{if(it.im)return a+_h*it.im.width/it.im.height+(i?_gap:0);x.save();x.font='700 '+fs+'px CA';const w=x.measureText(it.t).width;x.restore();return a+w+(i?_gap:0);},0);
+     let _fs=12;while(_fs>9&&_measure(_fs)>386)_fs-=1;
+     let _x=414-_measure(_fs);
+     _items.slice().reverse().forEach(it=>{
+      if(it.im){const w=_h*it.im.width/it.im.height;x.drawImage(it.im,_x,cy-_h/2,w,_h);_x+=w+_gap;}
+      else{x.save();x.font='700 '+_fs+'px CA';x.textAlign='left';x.textBaseline='middle';x.direction='rtl';x.fillStyle='#d6f5e3';x.fillText(it.t,_x,cy+1);const w=x.measureText(it.t).width;x.restore();_x+=w+_gap;}
+     });
+    }
    }}
    y+=rh;});
   y+=LG;
