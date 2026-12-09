@@ -675,7 +675,7 @@ async function drawRows(rows){
    {
    const _pairs=((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(l=>l&&(l.ch||l.co)).slice(0,2);
    {
-    const _lh=_pairs.length>1?12:15;
+    const _lh=_pairs.length>1?10:15;
     let _x0=28;
     const _fit=(t,size)=>{if(!t)return;const maxw=Math.max(60,414-_x0);x.save();x.font='700 '+size+'px CA';let s2=size;while(s2>9&&x.measureText(t).width>maxw){s2-=1;x.font='700 '+s2+'px CA';}let tt=t;if(x.measureText(tt).width>maxw){while(tt.length>2&&x.measureText(tt+'\u2026').width>maxw)tt=tt.slice(0,-1);tt=tt+'\u2026';}x.textAlign='left';x.textBaseline='middle';x.direction='rtl';x.fillStyle='#d6f5e3';x.fillText(tt,_x0,cy+1);const wd=x.measureText(tt).width;x.restore();_x0+=wd;};
     _pairs.forEach((l,i)=>{
