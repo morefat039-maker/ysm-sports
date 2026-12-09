@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { kvGet } = require('./_push.js');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 
@@ -74,6 +75,31 @@ function sideRatings(team) {
   return { n, p };
 }
 
+
+// Sofascore ratings (pushed by the browser job into /api/sofa). Preferred over FotMob when present for this match.
+async function sofaFor(date8, home, away, getter) {
+  try {
+    const iso = date8.slice(0, 4) + '-' + date8.slice(4, 6) + '-' + date8.slice(6);
+    const map = await (getter || kvGet)('sofa');
+    const l = (map && map[iso]) || [];
+    const al = x => norm(x).replace(/^(fc|cf|afc|sc|ac|as|ss|us)/, '').replace(/^man(?=city|utd|united)/, 'manchester').replace(/utd$/, 'united').replace(/(fc|cf)$/, '');
+    const H = al(home), A = al(away);
+    const hit = (x, q) => { const n = al(x); return !!(n && q && (n === q || n.includes(q) || q.includes(n))); };
+    for (const e of l) {
+      const direct = hit(e.home, H) + hit(e.away, A), swapped = hit(e.home, A) + hit(e.away, H);
+      if (direct >= 1 && direct >= swapped) return e;
+      if (swapped >= 1) return { ...e, home: e.away, away: e.home, h: e.a, a: e.h, hn: e.an, an: e.hn };
+    }
+  } catch (e) {}
+  return null;
+}
+function sofaSide(n, p) {
+  const nn = {}, pp = {};
+  for (const [k, v] of Object.entries(n || {})) nn[k] = { r: v };
+  for (const [k, v] of Object.entries(p || {})) pp[slug(k)] = { r: v };
+  return { n: nn, p: pp };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
   try {
@@ -84,6 +110,11 @@ module.exports = async (req, res) => {
     }
     const home = String(q.home || ''), away = String(q.away || '');
     if (!home || !away) return res.status(200).json({ ok: false, reason: 'missing teams' });
+    const so = await sofaFor(date, home, away);
+    const useSofa = so && (Object.keys(so.h).length + Object.keys(so.a).length) >= 6;
+    if (useSofa) {
+      return res.status(200).json({ ok: true, src: 'sofascore', updated: so.t, started: so.started, finished: so.finished, home: sofaSide(so.h, so.hn), away: sofaSide(so.a, so.an) });
+    }
     const list = await fmFetch('/api/data/matches?date=' + date + '&timezone=Africa%2FCairo&ccode3=EG', true);
     const m = findMatch(list, home, away);
     if (!m) return res.status(200).json({ ok: false, reason: 'no match' });
