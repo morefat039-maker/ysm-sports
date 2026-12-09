@@ -122,7 +122,7 @@ async function show(o){mark();$('list').textContent='جاري التحميل...'
 async function pick(g,c){selId=g.id;show(day);
  S.hr=g.homeCompetitor.name;S.ar=g.awayCompetitor.name;S.hm=__isr(g.homeCompetitor);S.am=__isr(g.awayCompetitor);S.hn=S.hm?__DASH:S.hr;S.an=S.am?__DASH:S.ar;S.tm=t12(g.startTime);S.dtm=g.startTime;S.ch='';S.co='';S.lines=null;S.std='';
  try{const gd=await (await fetch(API+'/game/?'+P+'&gameId='+g.id)).json();if(selId===g.id){S.std=(gd.game&&gd.game.venue&&gd.game.venue.name)||'';}}catch(e){}
- try{const ge=await (await fetch(API+'/game/?appTypeId=5&langId=1&timezoneName=Africa/Cairo&userCountryId=21&gameId='+g.id)).json();const gg=ge.game||{};if(selId===g.id){S.hen=(gg.homeCompetitor&&gg.homeCompetitor.name)||'';S.aen=(gg.awayCompetitor&&gg.awayCompetitor.name)||'';S.ven=(gg.venue&&gg.venue.name)||'';S.venS=(gg.venue&&gg.venue.shortName)||'';S.cmp=((gg.competitionDisplayName||'').split(' - ')[0]||'');}}catch(e){}
+ try{const ge=await (await fetch(API+'/game/?appTypeId=5&langId=1&timezoneName=Africa/Cairo&userCountryId=21&gameId='+g.id)).json();const gg=ge.game||{};if(selId===g.id){S.hen=(gg.homeCompetitor&&gg.homeCompetitor.name)||'';S.aen=(gg.awayCompetitor&&gg.awayCompetitor.name)||'';S.ven=(gg.venue&&gg.venue.name)||'';S.venS=(gg.venue&&gg.venue.shortName)||'';S.cmp=((gg.competitionDisplayName||'').split(' - ')[0]||'').split(',').pop().trim();}}catch(e){}
  $('hn').value=S.hn;$('an').value=S.an;$('tm').value=S.tm;$('ch').value='';$('co').value='';
  const [h,a,l]=await Promise.all([loadRemote(tl(g.homeCompetitor.id,g.homeCompetitor.imageVersion)),loadRemote(tl(g.awayCompetitor.id,g.awayCompetitor.imageVersion)),loadRemote(cl(g.competitionId,c.imageVersion))]);
  S.hl=S.hm?null:h;S.al=S.am?null:a;S.ll=l;draw();
