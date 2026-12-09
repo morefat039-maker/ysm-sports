@@ -22,7 +22,7 @@ function xmas(url) {
 async function refreshSecrets() {
   const homeRes = await fetch('https://www.fotmob.com/', { headers: { 'user-agent': UA } });
   const home = await homeRes.text();
-  const m = home.match(/src="(https:\/\/static\.fotmob\.com\/_next\/static\/chunks\/_app-[^"]+\.js)"/);
+  const m = home.match(/src="(https:\/\/static\.fotmob\.com\/_next\/static\/chunks\/(?:pages\/)?_app-[^"]+\.js)"/);
   if (!m) throw new Error('fotmob app chunk not found');
   const jsRes = await fetch(m[1], { headers: { 'user-agent': UA } });
   const js = await jsRes.text();
