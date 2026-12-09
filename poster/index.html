@@ -672,15 +672,14 @@ async function drawRows(rows){
    if(r.al){const [w,hh]=fit(r.al,32,32);x.drawImage(r.al,566-w/2,cy-hh/2,w,hh);}
    txtAt(x,r.an,544,cy+1,20,{al:'right',max:130});
    {
-   const _ck=/bein/i.test(r.ch||'')?'bein':(/alkass|\u0627\u0644\u0643\u0623\u0633|\u0627\u0644\u0643\u0627\u0633/i.test(r.ch||'')?'alkass':((typeof chInfo==='function'&&chInfo(r.ch))?chInfo(r.ch).k:''));const _im=_ck?CHL[_ck]:null;
+   const _ck=/bein/i.test(r.ch||'')?'bein':(/alkass|\u0627\u0644\u0643\u0623\u0633|\u0627\u0644\u0643\u0627\u0633/i.test(r.ch||'')?'alkass':((typeof chInfo==='function'&&chInfo(r.ch))?chInfo(r.ch).k:''));
+   const _im=_ck?CHL[_ck]:null;
    const _co=(r.co&&r.co.trim()&&r.co.trim()!=='-')?r.co.trim():'';
    const _txt=[(r.ch||'').trim(),_co?('\u0627\u0644\u0645\u0639\u0644\u0642: '+_co):''].filter(Boolean).join('  \u2022  ');
    if(_txt){
-    x.save();x.font='700 15px CA';const _tw=x.measureText(_txt).width;x.restore();
-    const _lw=_im?24:0;const _w2=Math.min(366,_tw+30+_lw);const _px=390-_w2;
-    x.save();x.fillStyle='rgba(8,50,30,.9)';x.strokeStyle='rgba(60,200,120,.45)';x.lineWidth=1.2;x.beginPath();x.roundRect(_px,cy-15,_w2,30,15);x.fill();x.stroke();x.restore();
-    if(_im){const _h=18,_wd=Math.min(24,_h*_im.width/_im.height);x.drawImage(_im,_px+10,cy-_h/2,_wd,_h);}
-    txtAt(x,_txt,_px+14+(_im?_lw+6:0),cy+1,15,{al:'left',w:700,c:'#d6f5e3',max:_w2-(_im?_lw+34:28)});
+    let _x0=28;
+    if(_im){const _h=26,_wd=Math.min(62,_h*_im.width/_im.height);x.drawImage(_im,_x0,cy-_h/2,_wd,_h);_x0+=_wd+9;}
+    txtAt(x,_txt,_x0,cy+1,15,{al:'left',w:700,c:'#d6f5e3',max:410-_x0});
    }}
    y+=rh;});
   y+=LG;
