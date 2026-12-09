@@ -673,15 +673,20 @@ async function drawRows(rows){
    if(r.al){const [w,hh]=fit(r.al,32,32);x.drawImage(r.al,566-w/2,cy-hh/2,w,hh);}
    txtAt(x,r.an,544,cy+1,20,{al:'right',max:130});
    {
-   const _logos=SP(r.ch||'').map(v=>{const k=chLogoKey(v);return k&&CHL[k]?CHL[k]:null;}).filter(Boolean).slice(0,2);
-   const _co=(r.co&&r.co.trim()&&r.co.trim()!=='-')?r.co.trim():'';
-   const _chLeft=SP(r.ch||'').filter(v=>!chLogoKey(v)).join(' + ');
-   const _txt=[_chLeft,_co?('\u0627\u0644\u0645\u0639\u0644\u0642: '+_co):''].filter(Boolean).join(' \u2022 ');
-   if(_txt){
+   const _pairs=((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(l=>l&&(l.ch||l.co)).slice(0,2);
+   {
+    const _lh=_pairs.length>1?12:15;
     let _x0=28;
-    _logos.forEach(_im=>{const _h=14,_wd=_h*_im.width/_im.height;x.drawImage(_im,_x0,cy-_h/2,_wd,_h);_x0+=_wd+6;});
-    {const _mw=Math.max(120,414-_x0);x.save();x.font='700 13px CA';x.textAlign='left';x.textBaseline='middle';x.direction='rtl';let _s=13;while(_s>10&&x.measureText(_txt).width>_mw){_s-=1;x.font='700 '+_s+'px CA';}let _tt=_txt;if(x.measureText(_tt).width>_mw){while(_tt.length>2&&x.measureText(_tt+'\u2026').width>_mw)_tt=_tt.slice(0,-1);_tt=_tt+'\u2026';}x.fillStyle='#d6f5e3';x.fillText(_tt,_x0,cy+1);x.restore();}
-   }}
+    const _fit=(t,size)=>{if(!t)return;const maxw=Math.max(60,414-_x0);x.save();x.font='700 '+size+'px CA';let s2=size;while(s2>9&&x.measureText(t).width>maxw){s2-=1;x.font='700 '+s2+'px CA';}let tt=t;if(x.measureText(tt).width>maxw){while(tt.length>2&&x.measureText(tt+'\u2026').width>maxw)tt=tt.slice(0,-1);tt=tt+'\u2026';}x.textAlign='left';x.textBaseline='middle';x.direction='rtl';x.fillStyle='#d6f5e3';x.fillText(tt,_x0,cy+1);const wd=x.measureText(tt).width;x.restore();_x0+=wd;};
+    _pairs.forEach((l,i)=>{
+     const k=chLogoKey(l.ch||'');const im=k&&CHL[k]?CHL[k]:null;
+     if(i){_fit(' \u2022 ',12);_x0+=4;}
+     if(im){const _wd=_lh*im.width/im.height;if(_x0+_wd<410){x.drawImage(im,_x0,cy-_lh/2,_wd,_lh);_x0+=_wd+6;}}
+     const _c=(l.co&&l.co.trim()&&l.co.trim()!=='-')?l.co.trim():'';
+     if(_c)_fit('\u0627\u0644\u0645\u0639\u0644\u0642: '+_c,12);
+     else if(!im&&l.ch)_fit(l.ch,12);
+    });
+   }
    y+=rh;});
   y+=LG;
  });
