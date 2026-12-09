@@ -679,7 +679,7 @@ async function drawRows(rows){
    if(_txt){
     let _x0=28;
     _logos.forEach(_im=>{const _h=15,_wd=Math.min(64,_h*_im.width/_im.height);x.drawImage(_im,_x0,cy-_h/2,_wd,_h);_x0+=_wd+7;});
-    txtAt(x,_txt,_x0,cy+1,13,{al:'left',w:700,c:'#d6f5e3',max:452-_x0});
+    txtAt(x,_txt,_x0,cy+1,13,{al:'left',w:700,c:'#d6f5e3',max:Math.max(150,424-_x0)});
    }}
    y+=rh;});
   y+=LG;
