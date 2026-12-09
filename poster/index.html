@@ -176,7 +176,7 @@ function genBg(c,h,key){
  if(key==='ysmgreen'){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#053623');g.addColorStop(.5,'#082418');g.addColorStop(1,'#053623');c.fillStyle=g;c.fillRect(0,0,W,h);return;}
  if(key==='ysmlogo'){
   if(h!==H){genBg(c,h,'black');const lg0=MARK;if(lg0.complete&&lg0.naturalWidth){const lw=W*.16,lh=lw*lg0.height/lg0.width;c.drawImage(lg0,W-lw-125,14,lw,lh);}return;}
-  const im=bgImgs[key+'_hi']||bgImgs[key];
+  const im=bgImgs[key];
   if(window.__flatBg){c.fillStyle='#101014';c.fillRect(0,0,W,h);}
   else if(im){const sc=Math.max(W/im.width,h/im.height),w=im.width*sc,hh=im.height*sc;c.drawImage(im,(W-w)/2,(h-hh)/2,w,hh);}else{c.fillStyle='#0a0a0e';c.fillRect(0,0,W,h);}
   const lg=MARK;if(lg.complete&&lg.naturalWidth){const lw=W*152/927,lh=lw*lg.height/lg.width;c.drawImage(lg,W-lw-W*18/927,W*40/927,lw,lh);}
@@ -498,7 +498,7 @@ function bodyLay(){
  }
 }
 async function draw(){
- try{const _im=bgImgs['ysmlogo'];if(S.bgKey==='ysmlogo'&&_im&&_im.naturalWidth){if(cv.width!==1440||cv.height!==1925){cv.width=1440;cv.height=1925;}W=1440;H=1925;}else{if(cv.width!==1080||cv.height!==1350){cv.width=1080;cv.height=1350;}W=1080;H=1350;}}catch(e){}await CHLP;await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA'),document.fonts.load('200 88px OS'),document.fonts.load('700 225px OS'),document.fonts.load('600 40px OS'),document.fonts.load('700 40px OS'),document.fonts.load('500 20px OS')]);if(!ylogoImg)ylogoImg=await load($('ylogo').src);
+ try{const _im=bgImgs['ysmlogo'];if(S.bgKey==='ysmlogo'&&_im&&_im.naturalWidth){if(cv.width!==_im.naturalWidth||cv.height!==_im.naturalHeight){cv.width=_im.naturalWidth;cv.height=_im.naturalHeight;}W=cv.width;H=cv.height;}else{if(cv.width!==1080||cv.height!==1350){cv.width=1080;cv.height=1350;}W=1080;H=1350;}}catch(e){}await CHLP;await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA'),document.fonts.load('200 88px OS'),document.fonts.load('700 225px OS'),document.fonts.load('600 40px OS'),document.fonts.load('700 40px OS'),document.fonts.load('500 20px OS')]);if(!ylogoImg)ylogoImg=await load($('ylogo').src);
  ctx.clearRect(0,0,W,H);bgFor(ctx,H);
  const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
  // players behind the text/crests
