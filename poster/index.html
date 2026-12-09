@@ -370,8 +370,8 @@ function bodyLay(){
   const dr=(im,cx)=>{const t=trimImg(im);if(!t)return;const [w,h]=fit(t,234*K,324*K);ctx.drawImage(t,cx-w/2,cy-h/2,w,h);};
   dr(S.al,cxL);dr(S.hl,cxR);
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='ltr';ctx.font=`italic 900 ${40*K}px OS`;ctx.lineJoin='round';ctx.lineWidth=5*K;ctx.strokeStyle='#3a2606';ctx.strokeText('VS',460*K,515*K);ctx.fillStyle='#f2c14e';ctx.fillText('VS',460*K,515*K);ctx.restore();
-  SP((S.aen||'').toUpperCase(),302*K,694*K,40*K,191*K,'#fff',700);
-  SP((S.hen||'').toUpperCase(),629*K,694*K,40*K,124*K,'#fff',700);
+  SP((S.aen||'').toUpperCase(),302*K,712*K,40*K,191*K,'#fff',700);
+  SP((S.hen||'').toUpperCase(),629*K,712*K,40*K,124*K,'#fff',700);
   if(S.dtm){const d=new Date(S.dtm),tz='Africa/Cairo';
    const wd=new Intl.DateTimeFormat('en-GB',{weekday:'short',timeZone:tz}).format(d).replace(',','').toUpperCase();
    const dd=new Intl.DateTimeFormat('en-GB',{day:'numeric',timeZone:tz}).format(d);
