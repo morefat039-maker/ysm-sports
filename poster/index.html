@@ -673,9 +673,17 @@ async function drawRows(rows){
    txtAt(x,r.an,544,cy+1,20,{al:'right',max:130});
    const L=rowLines(r);
    if(L){L.forEach((l,i)=>tvLineX(x,l,425,cy+(i-(L.length-1)/2)*26,15,'right',395));}
-   else{let px=390;
-   SP(r.ch).forEach(t=>{const p=pill(t,px,'#d6f5e3');p.draw(cy);px-=p.w+6;});
-   SP(r.co).forEach(t=>{const p=pill(t,px,'#ffe3b3');p.draw(cy);px-=p.w+6;});}
+   else{
+   const _ci=(typeof chInfo==='function')?chInfo(r.ch):null;const _im=_ci&&CHL[_ci.k];
+   const _co=(r.co&&r.co.trim()&&r.co.trim()!=='-')?r.co.trim():'';
+   const _txt=[(r.ch||'').trim(),_co?('\u0627\u0644\u0645\u0639\u0644\u0642: '+_co):''].filter(Boolean).join('  \u2022  ');
+   if(_txt){
+    x.save();x.font='700 15px CA';const _tw=x.measureText(_txt).width;x.restore();
+    const _lw=_im?24:0;const _w2=Math.min(366,_tw+30+_lw);const _px=390-_w2;
+    x.save();x.fillStyle='rgba(8,50,30,.9)';x.strokeStyle='rgba(60,200,120,.45)';x.lineWidth=1.2;x.beginPath();x.roundRect(_px,cy-15,_w2,30,15);x.fill();x.stroke();x.restore();
+    if(_im){const _h=18,_wd=Math.min(24,_h*_im.width/_im.height);x.drawImage(_im,_px+10,cy-_h/2,_wd,_h);}
+    txtAt(x,_txt,_px+14+(_im?_lw+6:0),cy+1,15,{al:'left',w:700,c:'#d6f5e3',max:_w2-(_im?_lw+34:28)});
+   }}
    y+=rh;});
   y+=LG;
  });
@@ -738,7 +746,7 @@ function pillRow(x,T,r,y){const cy=y+40,ph=66;
  if(r.ch)T(r.ch,40,cy+(r.co?18:0),24,{al:'left',dir:'ltr',max:200,w:600,c:'#cfd6ff'});
 }
 async function drawDay(){W=1080;H=1350;
- await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA')]);if(!ylogoImg)ylogoImg=await load($('ylogo').src);
+ await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA')]);try{await CHLP;}catch(e){}if(!ylogoImg)ylogoImg=await load($('ylogo').src);
  const rows=D.rows.filter(r=>r.on).map(r=>(r.hm||r.am)?{...r,hn:r.hm?__DASH:r.hn,hl:r.hm?null:r.hl,an:r.am?__DASH:r.an,al:r.am?null:r.al}:r);if(!rows.length){const c2=$('cv2');c2.width=W;c2.height=300;const x=c2.getContext('2d');bgFor(x,300);x.fillStyle='#fff';x.font='700 40px CA';x.textAlign='center';x.direction='rtl';x.fillText('مفيش ماتشات متحددة',W/2,150);return;}
  if(D.style==='ysm'){await drawYsm(rows);return;}if(D.style==='rowsnl'){window.NOLOGO=true;try{await drawRows(rows);}finally{window.NOLOGO=false;}return;}if(D.style==='rows'){await drawRows(rows);return;}if(D.style==='card'){await drawCardOld(rows);return;}
  const pill=D.style==='pill';window.__dayMark=!pill;const HEAD=pill?218:330,LG=pill?80:110,RW=pill?84:150,FOOT=pill?120:140;
