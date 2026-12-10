@@ -154,7 +154,7 @@ module.exports = async (req, res) => {
     cached = list.filter(x => x.ch || x.co);
   } catch (e) { out.errors.push('tvcache: ' + e); }
   for (const c of cached) if (!mergedOv.some(x => x.home === c.home && x.away === c.away)) mergedOv.push({ home: c.home, away: c.away, ch: c.ch, co: c.co });
-  out.overrides = mergedOv.map(o => { const r = { home: o.home, away: o.away, ch: o.ch || '', co: o.co || '' }; if (Array.isArray(o.more) && o.more.length) r.more = o.more.map(x => ({ ch: x.ch || '', co: x.co || '' })); return r; });
+  out.overrides = mergedOv.map(o => { const r = { home: o.home, away: o.away, ch: o.ch || '', co: o.co || '' }; if (o.force) r.force = true; if (Array.isArray(o.more) && o.more.length) r.more = o.more.map(x => ({ ch: x.ch || '', co: x.co || '' })); return r; });
   out.manual = dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }));
   res.setHeader('cache-control', out.errors.length || (!out.kooora.length && !out.filgoal.length && !out.ysscores.length) ? 'no-store' : 's-maxage=45');
   res.end(JSON.stringify(out));

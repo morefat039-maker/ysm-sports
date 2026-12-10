@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(j.date || '') || !j.home || !j.away) { res.statusCode = 400; return res.end('{"error":"need date,home,away"}'); }
         const l = (map[j.date] || []).filter(x => !(x.home === j.home && x.away === j.away));
         const more = Array.isArray(j.more) ? j.more.filter(x => x && (x.ch || x.co)).slice(0, 6).map(x => ({ ch: String(x.ch || ''), co: String(x.co || '') })) : [];
-        if (!j.delete && (j.ch || j.co || more.length)) { const e = { home: j.home, away: j.away }; if (j.ch) e.ch = j.ch; if (j.co) e.co = j.co; if (more.length) e.more = more; if (j.manual && j.manual.league && j.manual.time) e.manual = { league: String(j.manual.league), time: String(j.manual.time) }; l.push(e); }
+        if (!j.delete && (j.ch || j.co || more.length)) { const e = { home: j.home, away: j.away }; if (j.ch) e.ch = j.ch; if (j.co) e.co = j.co; if (j.force) e.force = true; if (more.length) e.more = more; if (j.manual && j.manual.league && j.manual.time) e.manual = { league: String(j.manual.league), time: String(j.manual.time) }; l.push(e); }
         if (l.length) map[j.date] = l; else delete map[j.date];
         last = l.length; dt = j.date;
       }
