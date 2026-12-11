@@ -987,8 +987,8 @@ function drawWeek(days,from,to){
   const ph=b.d.rows.length*RH;
   x.fillStyle='#fff';x.beginPath();x.roundRect(x0,y+DH,x1-x0,ph,[0,0,8,8]);x.fill();
   const pp0=176,pp1=508;
-  x.save();x.fillStyle='#f2f5f9';x.strokeStyle='rgba(18,41,74,.18)';x.lineWidth=1;
-  x.beginPath();x.roundRect(pp0,y+DH+4,pp1-pp0,ph-8,10);x.fill();x.stroke();x.restore();
+  const pg=x.createLinearGradient(pp0,0,pp1,0);pg.addColorStop(0,'#0f3f78');pg.addColorStop(1,'#2f86d8');
+  x.save();x.fillStyle=pg;x.beginPath();x.roundRect(pp0,y+DH+4,pp1-pp0,ph-8,10);x.fill();x.restore();
   b.d.rows.forEach((r,i)=>{
    const cy=y+DH+i*RH+RH/2;
    if(i){x.fillStyle='#e7edf6';x.fillRect(pp1+2,cy-RH/2,x1-pp1-2,1);}
@@ -1010,11 +1010,11 @@ function drawWeek(days,from,to){
      else{txtAt(x,ch,bx+bw/2,cy+1,12,{w:800,c:'#12294a',max:bw-10,dir:/[A-Za-z]/.test(ch)?'ltr':'rtl'});}}
    else x.restore();
    const micx=190;
-   x.save();x.fillStyle='#5b8ec9';x.beginPath();x.roundRect(micx-3.5,cy-9,7,11,3.5);x.fill();
-   x.strokeStyle='#5b8ec9';x.lineWidth=1.6;x.beginPath();x.arc(micx,cy-2,7,0.15*Math.PI,0.85*Math.PI);x.stroke();
+   x.save();x.fillStyle='#a8cdf7';x.beginPath();x.roundRect(micx-3.5,cy-9,7,11,3.5);x.fill();
+   x.strokeStyle='#a8cdf7';x.lineWidth=1.6;x.beginPath();x.arc(micx,cy-2,7,0.15*Math.PI,0.85*Math.PI);x.stroke();
    x.beginPath();x.moveTo(micx,cy+5);x.lineTo(micx,cy+9);x.stroke();x.restore();
    const co=(r.co&&r.co.trim()&&r.co.trim()!=='-')?r.co.trim():'';
-   txtAt(x,co||'يحدد لاحقا',micx+14,cy+1,13,{al:'left',w:700,c:co?'#12294a':'#8aa0b8',max:165});
+   txtAt(x,co||'يحدد لاحقا',micx+14,cy+1,13,{al:'left',w:700,c:co?'#ffffff':'#c3d6ee',max:165});
   });
   y+=b.h+GAP;
  });
