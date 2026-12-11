@@ -132,6 +132,10 @@ module.exports = async (req, res) => {
   try { const { kvGet } = require('./_push.js'); const it = (await kvGet('tvover')) || {}; dyn = it[date] || []; } catch (e) { out.errors.push('tvover: ' + e); }
   const mergedOv = [...(OVERRIDES[date] || [])];
   for (const o of dyn) { const i = mergedOv.findIndex(x => x.home === o.home && x.away === o.away); if (i >= 0) mergedOv[i] = Object.assign({}, mergedOv[i], o); else mergedOv.push(o); }
+  // File-backed overrides (overrides/tv.json in the repo): the Blob store can no longer be written, so durable overrides live in git and win over the Blob copy.
+  let fileOv = {};
+  try { fileOv = require('../overrides/tv.json')[date] || []; } catch (e) { out.errors.push('tvover-file: ' + e); }
+  for (const o of fileOv) { const i = mergedOv.findIndex(x => x.home === o.home && x.away === o.away); if (i >= 0) mergedOv[i] = Object.assign({}, mergedOv[i], o); else mergedOv.push(o); }
   // Last-known-good cache: the ysscores feed drops rows when its day boundary shifts or a per-match fetch times out.
   // Keep every channel/commentator it has shown (Blob store) and serve them as lowest-priority overrides.
   let cached = [];
