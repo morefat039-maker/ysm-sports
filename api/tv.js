@@ -15,7 +15,24 @@ const OVERRIDES = {
   '2026-12-09': [
     { home: 'أرسنال', away: 'ريال مدريد', co: 'عصام الشوالي' },
   ],
+  '2026-12-14': [
+    { home: 'سموحة', away: 'الزمالك', ch: 'ON Sport PLUS', co: 'أيمن الكاشف' },
+    { home: 'نادي زد', away: 'السويس بتروجت', ch: 'ON Sport MAX', co: 'مؤمن حسن' },
+    { home: 'بيراميدز', away: 'البنك الأهلي', ch: 'ON Sport MAX', co: 'محمد الشاذلي' },
+    { home: 'الأهلي', away: 'بترول أسيوط', ch: 'ON Sport', co: 'محمد الكواليني' },
+  ],
+  '2026-12-15': [
+    { home: 'الجونة', away: 'أبو قير للأسمدة', ch: 'ON Sport', co: 'محمد محمود عفيفي' },
+    { home: 'القناة', away: 'الاتحاد السكندري', ch: 'ON Sport', co: 'بلال علام' },
+    { home: 'وادي دجلة', away: 'سيراميكا كليوباترا', ch: 'ON Sport MAX', co: 'هشام معمر' },
+  ],
+  '2026-12-16': [
+    { home: 'الشرقية إنبي', away: 'طلائع الجيش', ch: 'ON Sport MAX', co: 'محمد الغياتي' },
+    { home: 'المصري', away: 'غزل المحلة', ch: 'ON Sport', co: 'محمد مصطفى عفيفي' },
+    { home: 'المقاولون العرب', away: 'مودرن سبورت', ch: 'ON Sport', co: 'طارق الأدور' },
+  ],
 };
+
 
 const nz = s => String(s || '').replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064A0-9a-zA-Z ]/g, ' ').split(' ').filter(w => w && !['نادي', 'فريق', 'اف', 'سي', 'اس', 'كلوب', 'ستاد'].includes(w)).map(w => w.replace(/^ال/, '')).join('');
 const simHit = (a, b) => { a = nz(a); b = nz(b); return !!a && !!b && (a === b || (a.length >= 4 && b.length >= 4 && (a.includes(b) || b.includes(a)))); };
