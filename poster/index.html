@@ -957,7 +957,9 @@ async function genWeek(){
 }
 function drawWeek(days,from,to){
  const W2=1080,HEAD=190,DH=30,RH=58,GAP=12,FOOT=124;
- const blocks=days.map(d=>({d:d,h:DH+d.rows.length*RH}));
+ const LB=26,LGAP=9;
+ const daysG=days.map(d=>{const gs=[],m={};d.rows.forEach(r=>{const k=r.cid;if(!m[k]){m[k]={cn:r.cn||'',ll:r.ll,rows:[]};gs.push(m[k]);}m[k].rows.push(r);});return {d:d,groups:gs};});
+ const blocks=daysG.map(g=>({g:g,h:DH+g.groups.reduce((a,z)=>a+LB+z.rows.length*RH+LGAP,0)-LGAP}));
  const H2=HEAD+blocks.reduce((a,b)=>a+b.h+GAP,0)+FOOT;
  const sc=Math.min(2,Math.sqrt(14e6/(W2*H2)));
  const off=document.createElement('canvas');off.width=Math.round(W2*sc);off.height=Math.round(H2*sc);
@@ -983,38 +985,51 @@ function drawWeek(days,from,to){
  blocks.forEach(b=>{
   const hg=x.createLinearGradient(x0,0,x1,0);hg.addColorStop(0,'#0f3f78');hg.addColorStop(1,'#2f86d8');
   x.fillStyle=hg;x.beginPath();x.roundRect(x0,y,x1-x0,DH,[8,8,0,0]);x.fill();
-  txtAt(x,wkLabel(b.d.o),x1-16,y+DH/2+1,15,{al:'right',w:800,c:'#fff',max:420});
-  const ph=b.d.rows.length*RH;
-  x.fillStyle='#fff';x.beginPath();x.roundRect(x0,y+DH,x1-x0,ph,[0,0,8,8]);x.fill();
-  const pp0=0,pp1=350;
-  x.save();x.fillStyle='#143a63';x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;
-  x.beginPath();x.roundRect(pp0,y+DH,pp1-pp0,ph,[0,10,10,0]);x.fill();x.stroke();x.restore();
-  b.d.rows.forEach((r,i)=>{
-   const cy=y+DH+i*RH+RH/2;
-   if(i){x.fillStyle='#e7edf6';x.fillRect(pp1+2,cy-RH/2,x1-pp1-2,1);}
-   txtAt(x,wkTime(r.iso),x1-16,cy+1,17,{al:'right',dir:'ltr',w:800,c:'#12294a',max:90});
-   if(r.hl){const f=fit(r.hl,30,30);x.drawImage(r.hl,930-f[0]/2,cy-f[1]/2,f[0],f[1]);}
-   const _whn=txtAt(x,r.hn,903,cy+1,15,{al:'right',w:700,c:'#12294a',max:140});
-   const _wan=txtAt(x,r.an,430,cy+1,15,{al:'left',w:700,c:'#12294a',max:140});
-   if(r.ll){const f=fit(r.ll,20,20);const lx=((430+_wan)+(903-_whn))/2;x.drawImage(r.ll,lx-f[0]/2,cy-f[1]/2,f[0],f[1]);}
-   if(r.al){const f=fit(r.al,30,30);x.drawImage(r.al,400-f[0]/2,cy-f[1]/2,f[0],f[1]);}
-   // channel badge + commentator, inside the row at its left end
-   const ch=(r.ch||'').replace(/\s*HD$/i,'').replace(/^bein\s*sports?\s*/i,'beIN ').replace(/^bein\s*xtra\s*/i,'beIN XTRA ').trim();
-   const isStarz=/starz/i.test(ch);
-   const im=isStarz?CHL.starz:null;
-   x.save();x.font='800 12px CA';
-   const bw=ch?104:0;
-   const bx=pp1-12-bw;
-   if(bw){x.fillStyle='#fff';x.strokeStyle='rgba(18,41,74,.22)';x.lineWidth=1;x.beginPath();x.roundRect(bx,cy-13,bw,26,6);x.fill();x.stroke();x.restore();
-     if(im){const f=fit(im,bw-14,15);x.drawImage(im,bx+(bw-f[0])/2,cy-f[1]/2,f[0],f[1]);}
-     else{txtAt(x,ch,bx+bw/2,cy+1,12,{w:800,c:'#12294a',max:bw-10,dir:/[A-Za-z]/.test(ch)?'ltr':'rtl'});}}
-   else x.restore();
-   const co=(r.co&&r.co.trim()&&r.co.trim()!=='-')?r.co.trim():'';
-   const micx=18;
-   x.save();x.fillStyle='#a8cdf7';x.beginPath();x.roundRect(micx-3.5,cy-9,7,11,3.5);x.fill();
-   x.strokeStyle='#a8cdf7';x.lineWidth=1.6;x.beginPath();x.arc(micx,cy-2,7,0.15*Math.PI,0.85*Math.PI);x.stroke();
-   x.beginPath();x.moveTo(micx,cy+5);x.lineTo(micx,cy+9);x.stroke();x.restore();
-   txtAt(x,co||'يحدد لاحقا',micx+14,cy+1,13,{al:'left',w:700,c:co?'#ffffff':'#c3d6ee',max:165});
+  txtAt(x,wkLabel(b.g.d.o),x1-16,y+DH/2+1,15,{al:'right',w:800,c:'#fff',max:420});
+  let y2=y+DH;
+  b.g.groups.forEach(gr=>{
+   const ph=gr.rows.length*RH;
+   const lgd=x.createLinearGradient(x0,0,x1,0);lgd.addColorStop(0,'#2a6fc4');lgd.addColorStop(1,'#3f97ea');
+   x.fillStyle=lgd;x.beginPath();x.roundRect(x0,y2,x1-x0,LB,[8,8,0,0]);x.fill();
+   if(gr.ll){const f=fit(gr.ll,15,15);x.drawImage(gr.ll,x0+14,y2+LB/2-f[1]/2,f[0],f[1]);}
+   txtAt(x,gr.cn||'',x1-16,y2+LB/2+1,14,{al:'right',w:800,c:'#fff',max:520});
+   x.fillStyle='#fff';x.beginPath();x.roundRect(x0,y2+LB,x1-x0,ph,[0,0,8,8]);x.fill();
+   const pp0=0,pp1=350;
+   x.save();x.fillStyle='#143a63';x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;
+   x.beginPath();x.roundRect(pp0,y2+LB,pp1-pp0,ph,[0,10,10,0]);x.fill();x.stroke();x.restore();
+   gr.rows.forEach((r,i)=>{
+    const cy=y2+LB+i*RH+RH/2;
+    if(i){x.fillStyle='#e7edf6';x.fillRect(pp1+2,cy-RH/2,x1-pp1-2,1);}
+    txtAt(x,wkTime(r.iso),x1-16,cy+1,17,{al:'right',dir:'ltr',w:800,c:'#12294a',max:90});
+    x.save();x.font='700 15px CA';
+    const whn=Math.min(x.measureText(r.hn).width,140),wan=Math.min(x.measureText(r.an).width,140);
+    x.restore();
+    const gW=30+6+wan+14+20+14+whn+6+30,gx=Math.round(672-gW/2);
+    if(r.al){const f=fit(r.al,30,30);x.drawImage(r.al,gx+15-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+    const _wan=txtAt(x,r.an,gx+36,cy+1,15,{al:'left',w:700,c:'#12294a',max:140});
+    const mkx=gx+36+Math.min(_wan,wan)+14;
+    if(r.ll){const f=fit(r.ll,20,20);x.drawImage(r.ll,mkx+10-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+    const hr=mkx+20+14+whn;
+    txtAt(x,r.hn,hr,cy+1,15,{al:'right',w:700,c:'#12294a',max:140});
+    if(r.hl){const f=fit(r.hl,30,30);x.drawImage(r.hl,hr+6+15-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+    const ch=(r.ch||'').replace(/\s*HD$/i,'').replace(/^bein\s*sports?\s*/i,'beIN ').replace(/^bein\s*xtra\s*/i,'beIN XTRA ').trim();
+    const isStarz=/starz/i.test(ch);
+    const im=isStarz?CHL.starz:null;
+    x.save();x.font='800 12px CA';
+    const bw=ch?104:0;
+    const bx=pp1-12-bw;
+    if(bw){x.fillStyle='#fff';x.strokeStyle='rgba(18,41,74,.22)';x.lineWidth=1;x.beginPath();x.roundRect(bx,cy-13,bw,26,6);x.fill();x.stroke();x.restore();
+      if(im){const f=fit(im,bw-14,15);x.drawImage(im,bx+(bw-f[0])/2,cy-f[1]/2,f[0],f[1]);}
+      else{txtAt(x,ch,bx+bw/2,cy+1,12,{w:800,c:'#12294a',max:bw-10,dir:/[A-Za-z]/.test(ch)?'ltr':'rtl'});}}
+    else x.restore();
+    const co=(r.co&&r.co.trim()&&r.co.trim()!=='-')?r.co.trim():'';
+    const micx=18;
+    x.save();x.fillStyle='#a8cdf7';x.beginPath();x.roundRect(micx-3.5,cy-9,7,11,3.5);x.fill();
+    x.strokeStyle='#a8cdf7';x.lineWidth=1.6;x.beginPath();x.arc(micx,cy-2,7,0.15*Math.PI,0.85*Math.PI);x.stroke();
+    x.beginPath();x.moveTo(micx,cy+5);x.lineTo(micx,cy+9);x.stroke();x.restore();
+    txtAt(x,co||'يحدد لاحقا',micx+14,cy+1,13,{al:'left',w:700,c:co?'#ffffff':'#c3d6ee',max:165});
+   });
+   y2+=LB+ph+LGAP;
   });
   y+=b.h+GAP;
  });
