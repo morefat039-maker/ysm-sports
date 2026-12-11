@@ -916,7 +916,7 @@ function wkDate(o){const d=new Date();d.setDate(d.getDate()+o);return d;}
 const ARF=(d,o)=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',Object.assign({timeZone:'Africa/Cairo'},o)).format(d).replace(/،/g,'');
 function wkLabel(o){return ARF(wkDate(o),{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
 function wkShort(o){return ARF(wkDate(o),{weekday:'long',day:'numeric',month:'long'});}
-function wkRangeLabel(from,to){const a=wkDate(from),b=wkDate(to);
+function wkRangeLabel(from,to){const a=wkDate(from),b=wkDate(to);if(from===to)return ARF(a,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  return 'من '+ARF(a,{weekday:'long'})+' '+ARF(a,{day:'numeric'})+' إلى '+ARF(b,{weekday:'long'})+' '+ARF(b,{day:'numeric'})+' '+ARF(b,{month:'long',year:'numeric'});}
 function wkTime(iso){const p=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Africa/Cairo'}).formatToParts(new Date(iso));let h=+p.find(v=>v.type==='hour').value,m=p.find(v=>v.type==='minute').value;h=h%12||12;return h+':'+m;}
 function initWeekSelects(){const a=$('wkfrom'),b=$('wkto');if(!a||!b)return;
@@ -993,11 +993,11 @@ function drawWeek(days,from,to){
    const cy=y+DH+i*RH+RH/2;
    if(i){x.fillStyle='#e7edf6';x.fillRect(309,cy-RH/2,x1-309,1);}
    txtAt(x,wkTime(r.iso),x1-16,cy+1,17,{al:'right',dir:'ltr',w:800,c:'#12294a',max:90});
-   if(r.hl){const f=fit(r.hl,30,30);x.drawImage(r.hl,949-f[0]/2,cy-f[1]/2,f[0],f[1]);}
-   txtAt(x,r.hn,923,cy+1,15,{al:'right',w:700,c:'#12294a',max:112});
-   if(r.ll){const f=fit(r.ll,20,20);x.drawImage(r.ll,864-f[0]/2,cy-f[1]/2,f[0],f[1]);}
-   txtAt(x,r.an,840,cy+1,15,{al:'right',w:700,c:'#12294a',max:112});
-   if(r.al){const f=fit(r.al,30,30);x.drawImage(r.al,780-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+   if(r.hl){const f=fit(r.hl,30,30);x.drawImage(r.hl,990-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+   txtAt(x,r.hn,964,cy+1,15,{al:'right',w:700,c:'#12294a',max:130});
+   if(r.ll){const f=fit(r.ll,20,20);x.drawImage(r.ll,810-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+   txtAt(x,r.an,786,cy+1,15,{al:'right',w:700,c:'#12294a',max:130});
+   if(r.al){const f=fit(r.al,30,30);x.drawImage(r.al,620-f[0]/2,cy-f[1]/2,f[0],f[1]);}
    // channel badge + commentator (dark column)
    const ch=(r.ch||'').replace(/\s*HD$/i,'').replace(/^bein\s*sports?\s*/i,'beIN ').replace(/^bein\s*xtra\s*/i,'beIN XTRA ').trim();
    const isStarz=/starz/i.test(ch);
