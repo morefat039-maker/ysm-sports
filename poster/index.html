@@ -966,12 +966,12 @@ function drawWeek(days,from,to){
  x.fillStyle=g;x.fillRect(0,0,W2,H2);
  const gl=x.createRadialGradient(W2*.62,0,0,W2*.62,0,860);gl.addColorStop(0,'rgba(60,130,255,.22)');gl.addColorStop(1,'rgba(60,130,255,0)');x.fillStyle=gl;x.fillRect(0,0,W2,H2*.55);
  // header
- if(MARK.complete&&MARK.naturalWidth){const lw=150,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor='rgba(56,140,255,.55)';x.shadowBlur=18;x.drawImage(MARK,200,40,lw,lh);x.shadowBlur=8;x.drawImage(MARK,200,40,lw,lh);x.restore();}
- txtAt(x,'مباريات اليوم',660,84,46,{w:900,max:700});
+ if(MARK.complete&&MARK.naturalWidth){const lw=150,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor='rgba(56,140,255,.55)';x.shadowBlur=18;x.drawImage(MARK,889,30,lw,lh);x.shadowBlur=8;x.drawImage(MARK,889,30,lw,lh);x.restore();}
+ txtAt(x,'مباريات اليوم',540,84,46,{w:900,max:700});
  const p1='جميع المباريات بتوقيت القاهرة',p2=wkRangeLabel(from,to);
  x.save();x.font='700 15px CA';
  const w1=x.measureText(p1).width+58,w2=x.measureText(p2).width+34,tot=w1+w2+10;
- let px=660-tot/2;
+ let px=540-tot/2;
  const pill=(pw,cy)=>{x.fillStyle='rgba(255,255,255,.10)';x.strokeStyle='rgba(255,255,255,.26)';x.lineWidth=1;x.beginPath();x.roundRect(px,cy-15,pw,30,15);x.fill();x.stroke();};
  const cy=146;
  pill(w1,cy);x.fillStyle='#fff';x.fillRect(px+16,cy-7,26,14);x.fillStyle='#ce1126';x.fillRect(px+16,cy-7,26,5);x.fillStyle='#000';x.fillRect(px+16,cy+2,26,5);
@@ -1003,7 +1003,7 @@ function drawWeek(days,from,to){
    const bw=ch?104:0;
    const bx=497-bw;
    if(bw){x.fillStyle='#1d5bb8';x.strokeStyle='rgba(255,255,255,.32)';x.lineWidth=1;x.beginPath();x.roundRect(bx,cy-13,bw,26,6);x.fill();x.stroke();x.restore();
-     if(im){x.save();x.fillStyle='#fff';x.beginPath();x.roundRect(bx+3,cy-10,bw-6,20,4);x.fill();x.restore();const f=fit(im,bw-18,14);x.drawImage(im,bx+(bw-f[0])/2,cy-f[1]/2,f[0],f[1]);}
+     if(im){x.save();x.fillStyle='#fff';x.beginPath();x.roundRect(bx+2,cy-9,bw-4,18,4);x.fill();x.restore();const f=fit(im,bw-16,13);x.drawImage(im,bx+(bw-f[0])/2,cy-f[1]/2,f[0],f[1]);}
      else{txtAt(x,ch,bx+bw/2,cy+1,12,{w:800,c:'#fff',max:bw-10,dir:/[A-Za-z]/.test(ch)?'ltr':'rtl'});}}
    else x.restore();
    const micx=190;
