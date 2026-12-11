@@ -999,13 +999,6 @@ function drawWeek(days,from,to){
    const ch=(r.ch||'').replace(/\s*HD$/i,'').replace(/^bein\s*sports?\s*/i,'beIN ').replace(/^bein\s*xtra\s*/i,'beIN XTRA ').trim();
    const isStarz=/starz/i.test(ch);
    const im=isStarz?CHL.starz:null;
-   x.save();x.font='800 12px CA';
-   const bw=ch?104:0;
-   const bx=497-bw;
-   if(bw){x.fillStyle='#1d5bb8';x.strokeStyle='rgba(255,255,255,.32)';x.lineWidth=1;x.beginPath();x.roundRect(bx,cy-13,bw,26,6);x.fill();x.stroke();x.restore();
-     if(im){x.save();x.fillStyle='#fff';x.beginPath();x.roundRect(bx+2,cy-9,bw-4,18,4);x.fill();x.restore();const f=fit(im,bw-16,13);x.drawImage(im,bx+(bw-f[0])/2,cy-f[1]/2,f[0],f[1]);}
-     else{txtAt(x,ch,bx+bw/2,cy+1,12,{w:800,c:'#fff',max:bw-10,dir:/[A-Za-z]/.test(ch)?'ltr':'rtl'});}}
-   else x.restore();
    const micx=190;
    x.save();x.fillStyle='#5b8ec9';x.beginPath();x.roundRect(micx-3.5,cy-9,7,11,3.5);x.fill();
    x.strokeStyle='#5b8ec9';x.lineWidth=1.6;x.beginPath();x.arc(micx,cy-2,7,0.15*Math.PI,0.85*Math.PI);x.stroke();
