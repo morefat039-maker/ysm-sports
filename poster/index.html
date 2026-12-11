@@ -961,7 +961,7 @@ function drawWeek(days,from,to){
  const daysG=days.map(d=>{const gs=[],m={};d.rows.forEach(r=>{const k=r.cid;if(!m[k]){m[k]={cn:r.cn||'',ll:r.ll,rows:[]};gs.push(m[k]);}m[k].rows.push(r);});return {d:d,groups:gs};});
  const blocks=daysG.map(g=>({g:g,h:DH+g.groups.reduce((a,z)=>a+LB+z.rows.length*RH+LGAP,0)-LGAP}));
  const H2=HEAD+blocks.reduce((a,b)=>a+b.h+GAP,0)+FOOT;
- const sc=Math.min(2,Math.sqrt(14e6/(W2*H2)));
+ const sc=Math.min(2.2,Math.sqrt(14e6/(W2*H2))*1.1);
  const off=document.createElement('canvas');off.width=Math.round(W2*sc);off.height=Math.round(H2*sc);
  const x=off.getContext('2d');x.scale(sc,sc);
  const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#14365f');g.addColorStop(.45,'#0b2038');g.addColorStop(1,'#071322');
