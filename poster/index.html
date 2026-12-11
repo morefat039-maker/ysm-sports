@@ -922,7 +922,9 @@ function wkTime(iso){const p=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',min
 function initWeekSelects(){const a=$('wkfrom'),b=$('wkto');if(!a||!b)return;
  [a,b].forEach(s2=>{s2.innerHTML='';for(let o=0;o<=9;o++){const op=document.createElement('option');op.value=o;op.textContent=wkShort(o);s2.appendChild(op);}});
  const dow=new Date().getDay();const sat=(6-dow+7)%7;a.value=String(sat);b.value=String(sat+6);}
+let WKTOK=0;
 async function genWeek(){
+ const tok=++WKTOK;
  const mk=$('mk');mk.textContent='جاري التحضير...';
  try{
   let from=+$('wkfrom').value,to=+$('wkto').value;if(from>to){const t=from;from=to;to=t;}
@@ -947,6 +949,7 @@ async function genWeek(){
   const cs=new Set(all.map(r=>r.cid));
   await Promise.all([...cs].map(async c=>{const r=all.find(v=>v.cid===c);const im=await loadRemote(cl(c,r.cv));all.filter(v=>v.cid===c).forEach(v=>v.ll=im);}));
   try{await CHLP;}catch(e){}
+  if(tok!==WKTOK)return;
   window.__WEEK=days.filter(d=>d.rows&&d.rows.length);
   drawWeek(window.__WEEK,from,to);
   const n=all.filter(r=>r.ch).length;
@@ -960,8 +963,8 @@ function drawWeek(days,from,to){
  const blocks=days.map(d=>({d:d,h:DH+d.rows.length*RH}));
  const H2=HEAD+blocks.reduce((a,b)=>a+b.h+GAP,0)+FOOT;
  const sc=Math.min(2,Math.sqrt(14e6/(W2*H2)));
- const c2=$('cv2');c2.width=Math.round(W2*sc);c2.height=Math.round(H2*sc);
- const x=c2.getContext('2d');x.scale(sc,sc);
+ const off=document.createElement('canvas');off.width=Math.round(W2*sc);off.height=Math.round(H2*sc);
+ const x=off.getContext('2d');x.scale(sc,sc);
  const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#14365f');g.addColorStop(.45,'#0b2038');g.addColorStop(1,'#071322');
  x.fillStyle=g;x.fillRect(0,0,W2,H2);
  const gl=x.createRadialGradient(W2*.62,0,0,W2*.62,0,860);gl.addColorStop(0,'rgba(60,130,255,.22)');gl.addColorStop(1,'rgba(60,130,255,0)');x.fillStyle=gl;x.fillRect(0,0,W2,H2*.55);
@@ -1024,6 +1027,8 @@ function drawWeek(days,from,to){
  txtAt(x,'عندما تتحدث كرة القدم… نحن هنا',W2/2,H2-FOOT+44,20,{w:800,c:'#dfe9ff',max:700});
  txtAt(x,'YSM SPORTS \u2022 @YSMSPRZ',W2/2,H2-FOOT+76,16,{dir:'ltr',w:800,c:'#5aa0ff',max:400});
  txtAt(x,'مواعيد المباريات بتوقيت القاهرة — القنوات والمعلقين حسب المصدر',W2/2,H2-FOOT+100,12,{w:600,c:'#7f97b8',max:700});
+ const c2=$('cv2');c2.width=off.width;c2.height=off.height;
+ const cx=c2.getContext('2d');cx.clearRect(0,0,c2.width,c2.height);cx.drawImage(off,0,0);
 }
 [...$('sty').children].forEach(b=>b.onclick=()=>{D.style=b.dataset.s;if(D.style==='ysm'&&S.bgKey==='bluered'){S.bgKey='ysmglow';buildPicker();}else if(D.style!=='ysm'&&(S.bgKey==='ysmgreen'||S.bgKey==='ysmglow')){S.bgKey='bluered';buildPicker();}[...$('sty').children].forEach(x=>x.classList.toggle('on',x===b));$('lgp').style.display=D.style==='league'?'block':'none';$('wkp').style.display=D.style==='week'?'block':'none';if(D.style==='league'){if(!$('lgsel').options.length)refreshLeagues();}else{D.title='';}if(D.rows.length&&D.style!=='week')drawDay();});
 $('dl2').onclick=()=>{$('cv2').toBlob(async b=>{const f=new File([b],'ysm-day-matches.png',{type:'image/png'});
