@@ -970,7 +970,7 @@ function drawWeek(days,from,to){
  stripe(0);stripe(W2-26);
  // header
  if(MARK.complete&&MARK.naturalWidth){const lw=150,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor='rgba(56,140,255,.55)';x.shadowBlur=18;x.drawImage(MARK,42,26,lw,lh);x.shadowBlur=8;x.drawImage(MARK,42,26,lw,lh);x.restore();}
- txtAt(x,'أبرز مباريات الأسبوع',660,84,46,{w:900,max:700});
+ txtAt(x,days.length===1?'مباريات اليوم':'أبرز مباريات الأسبوع',660,84,46,{w:900,max:700});
  const p1='جميع المباريات بتوقيت القاهرة',p2=wkRangeLabel(from,to);
  x.save();x.font='700 15px CA';
  const w1=x.measureText(p1).width+58,w2=x.measureText(p2).width+34,tot=w1+w2+10;
@@ -1031,5 +1031,5 @@ $('dl2').onclick=()=>{$('cv2').toBlob(async b=>{const f=new File([b],'ysm-day-ma
  const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='ysm-day-matches.png';document.body.appendChild(a);a.click();a.remove();},'image/png');};
 
 buildPicker();draw();initLeagueSelects();initWeekSelects();show(0);
-(function(){const m=location.hash.match(/^#week=(-?\d+)-(-?\d+)/);if(!m)return;D.style='week';[...$('sty').children].forEach(x=>x.classList.toggle('on',x.dataset.s==='week'));$('wkp').style.display='block';$('lgp').style.display='none';$('wkfrom').value=m[1];$('wkto').value=m[2];genWeek();})();
+function wkFromHash(){const m=location.hash.match(/^#week=(-?\d+)-(-?\d+)/);if(!m)return;D.style='week';[...$('sty').children].forEach(x=>x.classList.toggle('on',x.dataset.s==='week'));$('wkp').style.display='block';$('lgp').style.display='none';$('wkfrom').value=m[1];$('wkto').value=m[2];genWeek();}window.addEventListener('hashchange',wkFromHash);wkFromHash();
 </script></body></html>
