@@ -36,7 +36,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;t
 <label>المعلق</label><input type="text" id="co" placeholder="اكتب اسم المعلق">
 <p class="note">القناة والمعلق بيتجابوا من كووورة وفي الجول لو متاحين، واللي مش موجود بيفضل فاضي وتقدر تكتبه.</p>
 <div style="margin-top:6px;display:none" id="tmrow"><label>الساعة: اسحبها على البوستر واختار مكانها</label><div class="days" id="tdep"><button data-v="0" class="on">ورا اللوجوهات</button><button data-v="1">قدام اللوجوهات</button></div><label style="margin-top:8px">شكل الساعة</label><div class="days" id="tsty"><button data-v="0" class="on">أبيض</button><button data-v="1">ذهبي</button><button data-v="2">مفرّغ</button><button data-v="3">بظل</button></div></div>
-<div style="margin-top:10px"><label>تصميم البوستر</label><div class="days" id="lay"><button data-v="0" class="on">كلاسيك</button><button data-v="1">VS كبير</button><button data-v="2">عمودي</button><button data-v="3">شريط</button><button data-v="6">الوقت بطل</button><button data-v="8">أبيض وأسود</button><button data-v="9">صورتك</button></div></div>
+<div style="margin-top:10px"><label>تصميم البوستر</label><div class="days" id="lay"><button data-v="0" class="on">كلاسيك</button><button data-v="1">VS كبير</button><button data-v="2">عمودي</button><button data-v="3">شريط</button><button data-v="6">الوقت بطل</button><button data-v="8">أبيض وأسود</button><button data-v="9">صورتك</button><button data-v="10">نجمة الأبطال</button></div></div>
 <div style="margin-top:10px"><label>شكل ولون "MATCH DAY"</label>
 <div class="days" id="tst"><button data-v="0" class="on">كلاسيك</button><button data-v="1">عريض</button><button data-v="2">مفرّغ</button><button data-v="3">غليظ مائل</button></div>
 <div id="tco" style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap"></div></div></div>
@@ -90,7 +90,7 @@ function tvFor(o,force){const k=cairoDate(o);if(force||!tvCache[k]||Date.now()-(
 const retry=async()=>{await tvFor(day,true);if(D.rows.length)$('mk').click();if(selId){const tv=await tvFor(day);const m=tvMatch(tv,S.hr||S.hn,S.ar||S.an);S.ch=m.ch;S.co=m.co;S.lines=m.lines;S.lk=m.ch+"|"+m.co;$('ch').value=m.ch;$('co').value=m.co;draw();}};
 [...$('tst').children].forEach(b=>b.onclick=()=>{S.tst=+b.dataset.v;[...$('tst').children].forEach(x=>x.classList.toggle('on',x===b));draw();if(D.rows.length)drawDay();});
 [...$('tsty').children].forEach(b=>b.onclick=()=>{S.tsty=+b.dataset.v;[...$('tsty').children].forEach(x=>x.classList.toggle('on',x===b));draw();});
-[...$('lay').children].forEach(b=>b.onclick=()=>{S.lay=+b.dataset.v;[...$('lay').children].forEach(x=>x.classList.toggle('on',x===b));$('tmrow').style.display=S.lay===6?'block':'none';$('bsrow').style.display=S.lay===9?'block':'none';draw();});
+[...$('lay').children].forEach(b=>b.onclick=()=>{S.lay=+b.dataset.v;if(S.lay===10){if(euNight()||!S.cmp)S.bgKey='uclcrowd';else if(S.bgKey==='uclcrowd')S.bgKey='ysmstadium';buildPicker();}[...$('lay').children].forEach(x=>x.classList.toggle('on',x===b));$('tmrow').style.display=S.lay===6?'block':'none';$('bsrow').style.display=S.lay===9?'block':'none';draw();});
 [...$('tdep').children].forEach(b=>b.onclick=()=>{S.depth=+b.dataset.v;[...$('tdep').children].forEach(x=>x.classList.toggle('on',x===b));draw();});
 [...$('ctm').children].forEach(b=>b.onclick=()=>{S.cutm=b.dataset.v;[...$('ctm').children].forEach(x=>x.classList.toggle('on',x===b));});
 {const tco=$('tco');TC.forEach((p,i)=>{const b=document.createElement('button');b.style.cssText=`width:30px;height:30px;border-radius:50%;background:${p[0]};border:3px solid ${p[1]};padding:0;cursor:pointer`+(i===0?';outline:2px solid var(--ink)':'');b.onclick=()=>{S.tco=i;[...tco.children].forEach((x,j)=>x.style.outline=j===i?'2px solid var(--ink)':'none');draw();if(D.rows.length)drawDay();};tco.appendChild(b);});}
@@ -134,6 +134,7 @@ async function pick(g,c){selId=g.id;show(day);
  const [h,a,l]=await Promise.all([loadRemote(tl(g.homeCompetitor.id,g.homeCompetitor.imageVersion)),loadRemote(tl(g.awayCompetitor.id,g.awayCompetitor.imageVersion)),loadRemote(cl(g.competitionId,c.imageVersion))]);
  S.hl=S.hm?null:h;S.al=S.am?null:a;S.ll=l;draw();
  try{const tv=await tvFor(day);const m=tvMatch(tv,S.hr||S.hn,S.ar||S.an);if(selId===g.id){if(!tv.failed){if(m.src)setTV('تم: القناة'+(m.co?' والمعلق':' (والمعلق مش موجود)')+' من '+m.src);else setTV('الماتش ده مش موجود في كووورة ولا في الجول، اكتب القناة والمعلق بإيدك لو عاوز.',false);}S.ch=m.ch;S.co=m.co;S.lines=m.lines;S.lk=m.ch+"|"+m.co;$('ch').value=m.ch;$('co').value=m.co;draw();}}catch(e){}
+ if(S.lay===10){S.bgKey=euNight()?'uclcrowd':'ysmstadium';buildPicker();draw();}
  $('cv').scrollIntoView({behavior:'smooth',block:'center'});}
 ['hn','an','tm','ch','co'].forEach(k=>$(k).oninput=e=>{S[k]=e.target.value;draw();});
 $('ps').oninput=e=>{if(S.sel<0||!S.players[S.sel])return;S.players[S.sel].s=e.target.value/100;draw();};
@@ -161,7 +162,7 @@ $('bf').onchange=e=>{const f=e.target.files[0];if(!f){S.bg=null;if(S.bgKey==='up
 
 // ---- backgrounds
 const TH={bluered:[[40,90,220],[227,53,63]],red:[[227,53,63],[150,12,34]],blue:[[40,110,255],[12,48,150]],green:[[30,175,95],[10,95,52]],black:[[110,110,125],[70,70,85]],gold:[[245,185,45],[170,95,12]]};
-const BGS=[{k:'bluered',n:'أزرق وأحمر'},{k:'red',n:'أحمر'},{k:'blue',n:'أزرق'},{k:'green',n:'أخضر'},{k:'ysmlogo',n:'لوجو YSM',p:'bg/ysmlogo.jpg'},{k:'gold',n:'دهبي'},{k:'ysmgreen',n:'أخضر YSM'},{k:'ysmglow',n:'كشافات الملعب'},{k:'lights',n:'إضاءة ملعب'},{k:'smoke',n:'دخان'},{k:'flares',n:'شماريخ'},{k:"ysmstairs",n:"مدرجات YSM",p:"bg/ysmstairs.jpg",t:[10, 60, 35]},{k:"ysmstadium",n:"ملعب YSM",p:"bg/ysmstadium.jpg"},{k:"nightpitch",n:"ملعب ليلي",p:"bg/nightpitch.jpg"},{k:"ultras",n:"دخان الألتراس",p:"bg/ultras.jpg"},{k:"greensmoke",n:"دخان أخضر",p:"bg/greensmoke.jpg"},{k:"redflares",n:"شماريخ حمرا",p:"bg/redflares.jpg"},{k:"bluesmoke",n:"دخان أزرق",p:"bg/bluesmoke.jpg"},{k:"redpanorama",n:"مدرج أحمر",p:"bg/redpanorama.jpg"}];
+const BGS=[{k:'bluered',n:'أزرق وأحمر'},{k:'red',n:'أحمر'},{k:'blue',n:'أزرق'},{k:'green',n:'أخضر'},{k:'ysmlogo',n:'لوجو YSM',p:'bg/ysmlogo.jpg'},{k:'gold',n:'دهبي'},{k:'ysmgreen',n:'أخضر YSM'},{k:'ysmglow',n:'كشافات الملعب'},{k:'lights',n:'إضاءة ملعب'},{k:'smoke',n:'دخان'},{k:'flares',n:'شماريخ'},{k:"ysmstairs",n:"مدرجات YSM",p:"bg/ysmstairs.jpg",t:[10, 60, 35]},{k:"ysmstadium",n:"ملعب YSM",p:"bg/ysmstadium.jpg"},{k:"nightpitch",n:"ملعب ليلي",p:"bg/nightpitch.jpg"},{k:"ultras",n:"دخان الألتراس",p:"bg/ultras.jpg"},{k:"greensmoke",n:"دخان أخضر",p:"bg/greensmoke.jpg"},{k:"redflares",n:"شماريخ حمرا",p:"bg/redflares.jpg"},{k:"bluesmoke",n:"دخان أزرق",p:"bg/bluesmoke.jpg"},{k:"redpanorama",n:"مدرج أحمر",p:"bg/redpanorama.jpg"},{k:"uclcrowd",n:"جمهور الأبطال",p:"bg/uclcrowd.jpg"}];
 S.bgKey='bluered';
 const bgImgs={};const HIIMG=new Image();HIIMG.onload=()=>{bgImgs['ysmlogo_hi']=HIIMG;try{if(S.bgKey==='ysmlogo')redraw();}catch(e){}};HIIMG.src='bg/ysmlogo_hi.jpg';const MARK=new Image();MARK.onload=()=>{try{if(S.bgKey==='ysmlogo')redraw();}catch(e){}};MARK.src='bg/ysmmark.png';
 const VCITY={'emirates-stadium':'London','santiago-bernabeu':'Madrid','estadio-santiago-bernabeu':'Madrid','etihad-stadium':'Manchester','old-trafford':'Manchester','anfield':'Liverpool','stamford-bridge':'London','tottenham-hotspur-stadium':'London','villa-park':'Birmingham','allianz-arena':'Munich','parc-des-princes':'Paris','giuseppe-meazza':'Milan','san-siro':'Milan','allianz-stadium':'Turin','signal-iduna-park':'Dortmund','estadio-da-luz':'Lisbon','estadio-do-dragao':'Porto','estadio-jose-alvalade':'Lisbon','wanda-metropolitano':'Madrid','estadio-metropolitano':'Madrid','olimpico-de-roma':'Rome','stadio-olimpico':'Rome','de-kuip':'Rotterdam','johan-cruyff-arena':'Amsterdam','mestalla':'Valencia','ramon-sanchez-pizjuan':'Seville','san-mames':'Bilbao','reale-arena':'San Sebastian','estadio-de-la-cartuja':'Seville','cairo-international-stadium':'Cairo','estadio-do-bessa':'Porto','estadio-municipal-de-braga':'Braga','red-bull-arena':'Leipzig','bayarena':'Leverkusen','stade-louis-ii':'Monaco','stade-de-france':'Paris'};
@@ -211,6 +212,7 @@ function genBg(c,h,key){
   for(let i=0;i<Math.round(h/70);i++){glow(c,R()*W,h*(.3+R()*.7),200+R()*300,[200,180,170],.05+R()*.08);}
   for(let i=0;i<14;i++){const x=40+R()*(W-80),y=h*(.35+R()*.6);glow(c,x,y,260+R()*220,[255,90,30],.55);glow(c,x,y,70,[255,230,170],.95);c.save();const gg=c.createLinearGradient(x,y,x+(R()-.5)*120,y-300-R()*300);gg.addColorStop(0,'rgba(255,120,40,.5)');gg.addColorStop(1,'rgba(255,120,40,0)');c.strokeStyle=gg;c.lineWidth=14;c.beginPath();c.moveTo(x,y);c.lineTo(x+(R()-.5)*120,y-300-R()*300);c.stroke();c.restore();}
   return;}
+ if(key==='uclcrowd'){const u=bgImgs[key];if(u){const s=Math.max(W/u.width,h/u.height),uw=u.width*s,uh=u.height*s;c.drawImage(u,(W-uw)/2,(h-uh)/2,uw,uh);}else{c.fillStyle='#0b0f18';c.fillRect(0,0,W,h);}const vt=c.createLinearGradient(0,0,0,h*.16);vt.addColorStop(0,'rgba(0,0,0,.3)');vt.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=vt;c.fillRect(0,0,W,h*.16);return;}
  const im=bgImgs[key];if(im){const s=Math.max(W/im.width,h/im.height),w=im.width*s,hh=im.height*s;c.drawImage(im,(W-w)/2,(h-hh)/2,w,hh);c.fillStyle='rgba(0,0,0,.42)';c.fillRect(0,0,W,h);const cf=BGS.find(b=>b.k===key),tn=(cf&&cf.t)||[150,20,40];const g=c.createLinearGradient(0,h*.45,0,h);g.addColorStop(0,rgba(tn,0));g.addColorStop(1,rgba(tn,.5));c.fillStyle=g;c.fillRect(0,0,W,h);}
  else{genBg(c,h,'bluered');}
 }
@@ -223,6 +225,7 @@ function buildPicker(){const box=$('bgp');box.innerHTML='';
   if(b.p){const im=new Image();im.onload=()=>{bgImgs[b.k]=im;done();if(S.bgKey===b.k)redraw();};im.src=b.p;}else done();
   const sp=document.createElement('span');sp.textContent=b.n;bt.appendChild(cn);bt.appendChild(sp);
   bt.onclick=()=>{S.bgKey=b.k;[...box.children].forEach(e=>e.classList.toggle('on',e.dataset.k===b.k));redraw();};box.appendChild(bt);});}
+function euNight(){return /uefa|europa|conference|أبطال اوروبا/i.test(S.cmp||'');}
 function redraw(){draw();if(D.rows.length&&$('cv2').style.display!=='none')drawDay();}
 const cv=$('cv'),ctx=cv.getContext('2d');let W=1080,H=1350;
 function rnd(s){let x=s;return()=>{x=(x*16807)%2147483647;return x/2147483647;};}
@@ -488,6 +491,31 @@ function bodyLay(){
   tmx(540,925,100,320);
   if(S.ch)chDraw(540,1098,700,32);if(S.co&&!CB())txt(S.co,540,1112,36,{max:700});
   S._ink=null;
+ }else if(L===10){ // نجمة الأبطال
+  const LS=(t,cx,y,size,col,wt,maxw,left)=>{
+   if(!t)return;let s=size;ctx.save();ctx.font=`${wt||500} ${s}px OS`;
+   while(ctx.measureText(t).width>(maxw||700)*0.86&&s>13){s-=1;ctx.font=`${wt||500} ${s}px OS`;}
+   const ch=[...t];let nat=0;for(const c of ch)nat+=ctx.measureText(c).width;
+   let tr=ch.length>1?Math.min((maxw||700)-nat, s*0.42)/(ch.length-1):0;if(tr<0)tr=0;
+   const full=nat+tr*(ch.length-1);
+   ctx.fillStyle=col;ctx.textAlign='left';ctx.textBaseline='middle';ctx.direction='ltr';
+   ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=14;ctx.shadowOffsetY=2;
+   let x=left?cx:cx-full/2;for(const c of ch){ctx.fillText(c,x,y);x+=ctx.measureText(c).width+tr;}
+   ctx.restore();return s;};
+  const crowd=S.bgKey==='uclcrowd';
+  let logoBottom=66;
+  if(S.ll){const t=trimImg(S.ll)||S.ll;const [w,h]=fit(t,260,180);ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=22;ctx.drawImage(t,W/2-w/2,66+(180-h)/2,w,h);ctx.restore();logoBottom=66+(180-h)/2+h;}
+  if(S.cmp)LS((S.cmp||'').toUpperCase(),W/2,logoBottom+34,23,'rgba(255,255,255,.9)',500,560);
+  const cy=crowd?1098:745,cs=crowd?112:130,gap=40;
+  const LX=Math.round(W*0.102);
+  let cx=LX;
+  for(const im of [S.hl,S.al]){if(!im)continue;const [w,h]=fit(im,cs,cs);ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=12;crest(im,cx+w/2,cy,cs);ctx.restore();cx+=w+gap;}
+  const vn=(S.ven||S.std||'').toUpperCase();
+  LS(vn,LX,cy+102,25,'#fff',500,700,true);
+  let tt='';
+  if(S.dtm){try{tt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Africa/Cairo'}).format(new Date(S.dtm))+'H';}catch(e){}}
+  if(!tt&&S.tm)tt=S.tm;
+  LS(tt,LX,cy+148,33,'#fff',600,300,true);
  }else{ // كلاسيك
   const cy=500,cs=300;
   crest(S.hl,300,cy,cs);crest(S.al,780,cy,cs);
@@ -501,12 +529,12 @@ function bodyLay(){
 async function draw(){
  try{const _im=bgImgs['ysmlogo'];if(S.bgKey==='ysmlogo'&&_im&&_im.naturalWidth){if(cv.width!==_im.naturalWidth||cv.height!==_im.naturalHeight){cv.width=_im.naturalWidth;cv.height=_im.naturalHeight;}W=cv.width;H=cv.height;}else{if(cv.width!==1080||cv.height!==1350){cv.width=1080;cv.height=1350;}W=1080;H=1350;}}catch(e){}await CHLP;await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA'),document.fonts.load('200 88px OS'),document.fonts.load('700 225px OS'),document.fonts.load('600 40px OS'),document.fonts.load('700 40px OS'),document.fonts.load('500 20px OS')]);if(!ylogoImg)ylogoImg=await load($('ylogo').src);
  ctx.clearRect(0,0,W,H);bgFor(ctx,H);
- const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ if(!(S.lay===10&&S.bgKey==='uclcrowd')){const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
  // players behind the text/crests
  S.players.forEach(p=>{if(p.back)drawP(p);});
- if(S.ll&&S.bgKey!=='ysmlogo'){const [w,h]=fit(S.ll,200,130);ctx.drawImage(S.ll,W/2-w/2,36+(130-h)/2,w,h);}
+ if(S.ll&&S.bgKey!=='ysmlogo'&&S.lay!==10){const [w,h]=fit(S.ll,200,130);ctx.drawImage(S.ll,W/2-w/2,36+(130-h)/2,w,h);}
  // title
- if(S.lay!==8&&S.lay!==9&&S.bgKey!=='ysmlogo')titleAt(ctx,'MATCH DAY',W/2,262,150);
+ if(S.lay!==8&&S.lay!==9&&S.lay!==10&&S.bgKey!=='ysmlogo')titleAt(ctx,'MATCH DAY',W/2,262,150);
  bodyLay();
  // players in front of the text
  S.players.forEach(p=>{if(!p.back)drawP(p);});
