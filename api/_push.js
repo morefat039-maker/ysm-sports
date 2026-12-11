@@ -36,39 +36,27 @@ async function sendAll(subs, payload) {
 }
 
 
-// State store on Vercel Blob (Edge Config free tier caps writes at 250/month).
-const BT = process.env.BLOB_READ_WRITE_TOKEN || '';
-const BSTORE = 'mvhmnihyunvydtsk';
-async function stateGet(items) {
-  try {
-    const r = await fetch(`https://${BSTORE}.public.blob.vercel-storage.com/state.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (r.ok) { const j = await r.json(); if (j && typeof j === 'object') return j; }
-  } catch (e) {}
-  return items && items.state && typeof items.state === 'object' ? items.state : {};
-}
-async function stateSet(state) {
-  const r = await fetch('https://blob.vercel-storage.com/state.json', {
-    method: 'PUT',
-    headers: { authorization: `Bearer ${BT}`, 'x-api-version': '7', 'x-add-random-suffix': '0', 'x-allow-overwrite': '1', 'x-cache-control-max-age': '0', 'x-content-type': 'application/json' },
-    body: JSON.stringify(state),
-  });
-  if (!r.ok) throw new Error('state write ' + r.status + ' ' + (await r.text()).slice(0, 120));
-}
-
+// State store on Render Key Value (Redis). One JSON document per key, same names as before.
+const { kvGetRaw, kvSetRaw } = require('./_kv.js');
+const _lastGood = new Map();
 async function kvGet(name) {
   try {
-    const r = await fetch(`https://${BSTORE}.public.blob.vercel-storage.com/${name}.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (r.ok) { const j = await r.json(); if (j && typeof j === 'object') return j; }
+    const s = await kvGetRaw(name);
+    if (s === null || s === undefined) return null;
+    const j = JSON.parse(s);
+    if (j && typeof j === 'object') { _lastGood.set(name, j); return j; }
   } catch (e) {}
-  return null;
+  return _lastGood.has(name) ? _lastGood.get(name) : null;
 }
 async function kvSet(name, value) {
-  const r = await fetch(`https://blob.vercel-storage.com/${name}.json`, {
-    method: 'PUT',
-    headers: { authorization: `Bearer ${BT}`, 'x-api-version': '7', 'x-add-random-suffix': '0', 'x-allow-overwrite': '1', 'x-cache-control-max-age': '0', 'x-content-type': 'application/json' },
-    body: JSON.stringify(value),
-  });
-  if (!r.ok) throw new Error('kv write ' + name + ' ' + r.status);
+  await kvSetRaw(name, JSON.stringify(value));
+  _lastGood.set(name, value);
 }
+async function stateGet(items) {
+  const s = await kvGet('state');
+  if (s && typeof s === 'object') return s;
+  return items && items.state && typeof items.state === 'object' ? items.state : {};
+}
+async function stateSet(state) { await kvSet('state', state); }
 
 module.exports = { kvGet, kvSet, stateGet, stateSet, ecItems, ecSet, jget, sendAll, TEAM_SLUGS, B365, Q365 };
