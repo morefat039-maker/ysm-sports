@@ -965,9 +965,6 @@ function drawWeek(days,from,to){
  const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#14365f');g.addColorStop(.45,'#0b2038');g.addColorStop(1,'#071322');
  x.fillStyle=g;x.fillRect(0,0,W2,H2);
  const gl=x.createRadialGradient(W2*.62,0,0,W2*.62,0,860);gl.addColorStop(0,'rgba(60,130,255,.22)');gl.addColorStop(1,'rgba(60,130,255,0)');x.fillStyle=gl;x.fillRect(0,0,W2,H2*.55);
- const stripe=sx=>{x.save();x.beginPath();x.rect(sx,0,26,H2);x.clip();x.fillStyle='#0a1b33';x.fillRect(sx,0,26,H2);x.fillStyle='#1f56c8';
-  for(let yy=-40;yy<H2+60;yy+=34){x.beginPath();x.moveTo(sx,yy);x.lineTo(sx+26,yy+26);x.lineTo(sx+26,yy+40);x.lineTo(sx,yy+14);x.closePath();x.fill();}x.restore();};
- stripe(0);stripe(W2-26);
  // header
  if(MARK.complete&&MARK.naturalWidth){const lw=150,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor='rgba(56,140,255,.55)';x.shadowBlur=18;x.drawImage(MARK,42,26,lw,lh);x.shadowBlur=8;x.drawImage(MARK,42,26,lw,lh);x.restore();}
  txtAt(x,'مباريات اليوم',660,84,46,{w:900,max:700});
@@ -988,10 +985,10 @@ function drawWeek(days,from,to){
   x.fillStyle=hg;x.beginPath();x.roundRect(x0,y,x1-x0,DH,[8,8,0,0]);x.fill();
   txtAt(x,wkLabel(b.d.o),x1-16,y+DH/2+1,15,{al:'right',w:800,c:'#fff',max:420});
   const ph=b.d.rows.length*RH;
-  x.fillStyle='#fff';x.beginPath();x.roundRect(309,y+DH,x1-309,ph,[0,0,8,8]);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.roundRect(298,y+DH,x1-298,ph,[0,0,8,8]);x.fill();
   b.d.rows.forEach((r,i)=>{
    const cy=y+DH+i*RH+RH/2;
-   if(i){x.fillStyle='#e7edf6';x.fillRect(309,cy-RH/2,x1-309,1);}
+   if(i){x.fillStyle='#e7edf6';x.fillRect(298,cy-RH/2,x1-298,1);}
    txtAt(x,wkTime(r.iso),x1-16,cy+1,17,{al:'right',dir:'ltr',w:800,c:'#12294a',max:90});
    if(r.hl){const f=fit(r.hl,30,30);x.drawImage(r.hl,990-f[0]/2,cy-f[1]/2,f[0],f[1]);}
    txtAt(x,r.hn,964,cy+1,15,{al:'right',w:700,c:'#12294a',max:130});
@@ -1014,11 +1011,8 @@ function drawWeek(days,from,to){
    x.strokeStyle='#8fb4e0';x.lineWidth=1.6;x.beginPath();x.arc(micx,cy-2,7,0.15*Math.PI,0.85*Math.PI);x.stroke();
    x.beginPath();x.moveTo(micx,cy+5);x.lineTo(micx,cy+9);x.stroke();x.restore();
    const co=(r.co&&r.co.trim()&&r.co.trim()!=='-')?r.co.trim():'';
-   txtAt(x,co||'يحدد لاحقا',micx-14,cy+1,13,{al:'right',w:700,c:co?'#eaf2ff':'#7f97b8',max:150});
+   txtAt(x,co||'يحدد لاحقا',micx-14,cy+1,13,{al:'right',w:700,c:co?'#eaf2ff':'#7f97b8',max:140});
   });
-  x.save();x.strokeStyle='rgba(96,156,244,.8)';x.lineWidth=2;
-  for(let yy=y+DH+7;yy<y+DH+ph-4;yy+=12){x.beginPath();x.moveTo(296,yy);x.lineTo(302,yy+6);x.lineTo(308,yy);x.stroke();}
-  x.restore();
   y+=b.h+GAP;
  });
  txtAt(x,'عندما تتحدث كرة القدم… نحن هنا',W2/2,H2-FOOT+44,20,{w:800,c:'#dfe9ff',max:700});
