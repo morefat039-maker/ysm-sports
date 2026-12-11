@@ -986,9 +986,9 @@ function drawWeek(days,from,to){
   txtAt(x,wkLabel(b.d.o),x1-16,y+DH/2+1,15,{al:'right',w:800,c:'#fff',max:420});
   const ph=b.d.rows.length*RH;
   x.fillStyle='#fff';x.beginPath();x.roundRect(x0,y+DH,x1-x0,ph,[0,0,8,8]);x.fill();
-  const pp0=176,pp1=508;
+  const pp0=x0,pp1=508;
   x.save();x.fillStyle='#143a63';x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;
-  x.beginPath();x.roundRect(pp0,y+DH+4,pp1-pp0,ph-8,10);x.fill();x.stroke();x.restore();
+  x.beginPath();x.roundRect(pp0,y+DH+4,pp1-pp0,ph-8,[0,10,10,0]);x.fill();x.stroke();x.restore();
   b.d.rows.forEach((r,i)=>{
    const cy=y+DH+i*RH+RH/2;
    if(i){x.fillStyle='#e7edf6';x.fillRect(pp1+2,cy-RH/2,x1-pp1-2,1);}
