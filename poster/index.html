@@ -994,17 +994,21 @@ function drawWeek(days,from,to){
    if(gr.ll){const f=fit(gr.ll,15,15);x.drawImage(gr.ll,x0+14,y2+LB/2-f[1]/2,f[0],f[1]);}
    txtAt(x,gr.cn||'',x1-16,y2+LB/2+1,14,{al:'right',w:800,c:'#fff',max:520});
    x.fillStyle='#fff';x.beginPath();x.roundRect(x0,y2+LB,x1-x0,ph,[0,0,8,8]);x.fill();
-   const pp0=0,pp1=350;
+   x.save();x.font='700 15px CA';
+   let gWmax=0;gr.rows.forEach(r=>{const a1=Math.min(x.measureText(r.hn).width,140),b1=Math.min(x.measureText(r.an).width,140);const w1=30+6+b1+14+20+14+a1+6+30;if(w1>gWmax)gWmax=w1;});
+   x.restore();
+   const gEnd=950;
+   const pp1=Math.round(gEnd-gWmax-16),pp0=pp1-350;
    x.save();x.fillStyle='#143a63';x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;
-   x.beginPath();x.roundRect(pp0,y2+LB,pp1-pp0,ph,[0,10,10,0]);x.fill();x.stroke();x.restore();
+   x.beginPath();x.roundRect(pp0,y2+LB,pp1-pp0,ph,10);x.fill();x.stroke();x.restore();
    gr.rows.forEach((r,i)=>{
     const cy=y2+LB+i*RH+RH/2;
-    if(i){x.fillStyle='#e7edf6';x.fillRect(pp1+2,cy-RH/2,x1-pp1-2,1);}
+    if(i){x.fillStyle='#e7edf6';x.fillRect(x0,cy-RH/2,Math.max(0,pp0-2-x0),1);x.fillRect(pp1+2,cy-RH/2,x1-pp1-2,1);}
     txtAt(x,wkTime(r.iso),x1-16,cy+1,17,{al:'right',dir:'ltr',w:800,c:'#12294a',max:90});
     x.save();x.font='700 15px CA';
     const whn=Math.min(x.measureText(r.hn).width,140),wan=Math.min(x.measureText(r.an).width,140);
     x.restore();
-    const gW=30+6+wan+14+20+14+whn+6+30,gx=Math.round(390);
+    const gW=30+6+wan+14+20+14+whn+6+30,gx=Math.round(gEnd-gW);
     if(r.al){const f=fit(r.al,30,30);x.drawImage(r.al,gx+15-f[0]/2,cy-f[1]/2,f[0],f[1]);}
     const _wan=txtAt(x,r.an,gx+36,cy+1,15,{al:'left',w:700,c:'#12294a',max:140});
     const mkx=gx+36+Math.min(_wan,wan)+14;
@@ -1023,7 +1027,7 @@ function drawWeek(days,from,to){
       else{txtAt(x,ch,bx+bw/2,cy+1,12,{w:800,c:'#12294a',max:bw-10,dir:/[A-Za-z]/.test(ch)?'ltr':'rtl'});}}
     else x.restore();
     const co=(r.co&&r.co.trim()&&r.co.trim()!=='-')?r.co.trim():'';
-    const micx=18;
+    const micx=pp0+18;
     x.save();x.fillStyle='#a8cdf7';x.beginPath();x.roundRect(micx-3.5,cy-9,7,11,3.5);x.fill();
     x.strokeStyle='#a8cdf7';x.lineWidth=1.6;x.beginPath();x.arc(micx,cy-2,7,0.15*Math.PI,0.85*Math.PI);x.stroke();
     x.beginPath();x.moveTo(micx,cy+5);x.lineTo(micx,cy+9);x.stroke();x.restore();
