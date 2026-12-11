@@ -1004,7 +1004,7 @@ function drawWeek(days,from,to){
     x.save();x.font='700 15px CA';
     const whn=Math.min(x.measureText(r.hn).width,140),wan=Math.min(x.measureText(r.an).width,140);
     x.restore();
-    const gW=30+6+wan+14+20+14+whn+6+30,gx=Math.round(672-gW/2);
+    const gW=30+6+wan+14+20+14+whn+6+30,gx=Math.round(390);
     if(r.al){const f=fit(r.al,30,30);x.drawImage(r.al,gx+15-f[0]/2,cy-f[1]/2,f[0],f[1]);}
     const _wan=txtAt(x,r.an,gx+36,cy+1,15,{al:'left',w:700,c:'#12294a',max:140});
     const mkx=gx+36+Math.min(_wan,wan)+14;
