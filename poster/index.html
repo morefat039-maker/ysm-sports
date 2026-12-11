@@ -51,7 +51,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;t
 <label>الخلفية (اختار من الصور، أو ارفع صورة بتاعتك)</label><div id="bgp" class="bgp"></div><input type="file" id="bf" accept="image/*" style="margin-top:8px"><div id="bsrow" style="display:none;margin-top:6px"><label>حجم الخلفية — واسحبها على البوستر لتحريكها</label><input type="range" id="bs" min="60" max="250" value="100"></div>
 <p class="note">دوس على أي لاعب عشان تختاره، واسحبه لتحركه. المحدد ليه إطار متقطع.</p><p class="note" style="font-size:11px">صور الخلفيات من Wikimedia Commons: Biso (CC BY 4.0)، FromMorningToMidnight (CC BY 4.0)، Kruczek89 (CC BY-SA 3.0)، Triplespace (CC BY-SA 4.0)، Luigi936 (CC BY 4.0). تم قص الصور وتغميقها.</p></div>
 <div class="card"><h2>البوستر</h2><canvas id="cv" width="1080" height="1350"></canvas><button class="primary" id="dl">حفظ البوستر</button><p class="note" id="msg"></p></div>
-<div class="card" id="daycard"><h2>بوستر ماتشات اليوم كلها</h2><p class="sub">بياخد اليوم المختار فوق (امبارح/النهارده/بكرة). القناة والمعلق بيتجابوا لوحدهم من يلا شووت وفي الجول لو موجودين. اللي مش موجود بيفضل فاضي ومبيظهرش، وتقدر تكتبه بنفسك.</p><p class="note" id="tvs2" style="margin:0 0 6px">القناة والمعلق: بيتحملوا لما تدوس الزرار.</p><button id="tvr2" style="display:none;margin-bottom:8px">إعادة المحاولة</button><div class="days" id="sty"><button data-s="rows" class="on">ستايل لوجو القنوات</button><button data-s="rowsnl">شكل اخضر بدون لوجو</button><button data-s="ysm">بوستر 3</button><button data-s="pill">شكل الأندية (كبسولات)</button><button data-s="card">شكل البطاقات (أخضر)</button><button data-s="plain">شكل عادي</button><button data-s="league">بوستر دوري</button><button data-s="week">أبرز مباريات الأسبوع</button></div><div id="lgp" style="display:none;margin-top:10px"><div class="row2"><div><label>الدوري</label><select id="lgsel"></select></div><div><label>من يوم</label><select id="lgfrom"></select></div></div><div class="row2"><div><label>إلى يوم</label><select id="lgto"></select></div><div></div></div><p class="note">بوستر الدوري بيعرض ماتشات دوري واحد في نفس تصميم بوستر اليوم (أخضر، لوجو القنوات، المعلق).</p></div><div id="wkp" style="display:none;margin-top:10px"><div class="row2"><div><label>من يوم</label><select id="wkfrom"></select></div><div><label>إلى يوم</label><select id="wkto"></select></div></div><p class="note">بوستر أبرز مباريات الأسبوع بالأزرق: باند لكل يوم، ماتشات الدوريات كلها، القناة والمعلق من نفس بيانات الموقع. اللي مش معروف بيفضل فاضي أو يحدد لاحقا.</p></div><button class="primary" id="mk">جهّز بوستر اليوم</button><div id="rows"></div><canvas id="cv2" width="1080" height="1000" style="margin-top:12px;display:none"></canvas><button class="primary" id="dl2" style="display:none">حفظ بوستر اليوم</button></div>
+<div class="card" id="daycard"><h2>بوستر ماتشات اليوم كلها</h2><p class="sub">بياخد اليوم المختار فوق (امبارح/النهارده/بكرة). القناة والمعلق بيتجابوا لوحدهم من يلا شووت وفي الجول لو موجودين. اللي مش موجود بيفضل فاضي ومبيظهرش، وتقدر تكتبه بنفسك.</p><p class="note" id="tvs2" style="margin:0 0 6px">القناة والمعلق: بيتحملوا لما تدوس الزرار.</p><button id="tvr2" style="display:none;margin-bottom:8px">إعادة المحاولة</button><div class="days" id="sty"><button data-s="rows" class="on">ستايل لوجو القنوات</button><button data-s="rowsnl">شكل اخضر بدون لوجو</button><button data-s="ysm">بوستر 3</button><button data-s="pill">شكل الأندية (كبسولات)</button><button data-s="card">شكل البطاقات (أخضر)</button><button data-s="plain">شكل عادي</button><button data-s="league">بوستر دوري</button><button data-s="week">مباريات اليوم (أزرق)</button></div><div id="lgp" style="display:none;margin-top:10px"><div class="row2"><div><label>الدوري</label><select id="lgsel"></select></div><div><label>من يوم</label><select id="lgfrom"></select></div></div><div class="row2"><div><label>إلى يوم</label><select id="lgto"></select></div><div></div></div><p class="note">بوستر الدوري بيعرض ماتشات دوري واحد في نفس تصميم بوستر اليوم (أخضر، لوجو القنوات، المعلق).</p></div><button class="primary" id="mk">جهّز بوستر اليوم</button><div id="rows"></div><canvas id="cv2" width="1080" height="1000" style="margin-top:12px;display:none"></canvas><button class="primary" id="dl2" style="display:none">حفظ بوستر اليوم</button></div>
 </div>
 <script>
 const API='https://webws.365scores.com/web',P='appTypeId=5&langId=27&timezoneName=Africa/Cairo&userCountryId=21';
@@ -919,15 +919,12 @@ function wkShort(o){return ARF(wkDate(o),{weekday:'long',day:'numeric',month:'lo
 function wkRangeLabel(from,to){const a=wkDate(from),b=wkDate(to);if(from===to)return ARF(a,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  return 'من '+ARF(a,{weekday:'long'})+' '+ARF(a,{day:'numeric'})+' إلى '+ARF(b,{weekday:'long'})+' '+ARF(b,{day:'numeric'})+' '+ARF(b,{month:'long',year:'numeric'});}
 function wkTime(iso){const p=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Africa/Cairo'}).formatToParts(new Date(iso));let h=+p.find(v=>v.type==='hour').value,m=p.find(v=>v.type==='minute').value;h=h%12||12;return h+':'+m;}
-function initWeekSelects(){const a=$('wkfrom'),b=$('wkto');if(!a||!b)return;
- [a,b].forEach(s2=>{s2.innerHTML='';for(let o=0;o<=9;o++){const op=document.createElement('option');op.value=o;op.textContent=wkShort(o);s2.appendChild(op);}});
- const dow=new Date().getDay();const sat=(6-dow+7)%7;a.value=String(sat);b.value=String(sat+6);}
 let WKTOK=0;
 async function genWeek(){
  const tok=++WKTOK;
  const mk=$('mk');mk.textContent='جاري التحضير...';
  try{
-  let from=+$('wkfrom').value,to=+$('wkto').value;if(from>to){const t=from;from=to;to=t;}
+  const from=day,to=day;
   const days=[];
   for(let o=from;o<=to;o++){let dd=null;try{dd=await getDay(o);}catch(e){}days.push({o,dd});}
   const tvs=await Promise.all(days.map(d=>tvFor(d.o).catch(()=>null)));
@@ -953,10 +950,10 @@ async function genWeek(){
   window.__WEEK=days.filter(d=>d.rows&&d.rows.length);
   drawWeek(window.__WEEK,from,to);
   const n=all.filter(r=>r.ch).length;
-  setTV('تم: '+all.length+' ماتش في '+window.__WEEK.length+' يوم، القناة متاحة لـ '+n+'.',false);
+  setTV('تم: '+all.length+' ماتش، القناة متاحة لـ '+n+'.',false);
   $('cv2').style.display='block';$('dl2').style.display='block';mk.textContent='حدّث البوستر';
   $('cv2').scrollIntoView({behavior:'smooth',block:'start'});
- }catch(e){$('rows').innerHTML='<p class="note">حصلت مشكلة في تجهيز بوستر الأسبوع، جرب تاني.</p>';mk.textContent='جهّز بوستر اليوم';}
+ }catch(e){$('rows').innerHTML='<p class="note">حصلت مشكلة في تجهيز البوستر، جرب تاني.</p>';mk.textContent='جهّز بوستر اليوم';}
 }
 function drawWeek(days,from,to){
  const W2=1080,HEAD=190,DH=30,RH=46,GAP=12,FOOT=124;
@@ -973,7 +970,7 @@ function drawWeek(days,from,to){
  stripe(0);stripe(W2-26);
  // header
  if(MARK.complete&&MARK.naturalWidth){const lw=150,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor='rgba(56,140,255,.55)';x.shadowBlur=18;x.drawImage(MARK,42,26,lw,lh);x.shadowBlur=8;x.drawImage(MARK,42,26,lw,lh);x.restore();}
- txtAt(x,days.length===1?'مباريات اليوم':'أبرز مباريات الأسبوع',660,84,46,{w:900,max:700});
+ txtAt(x,'مباريات اليوم',660,84,46,{w:900,max:700});
  const p1='جميع المباريات بتوقيت القاهرة',p2=wkRangeLabel(from,to);
  x.save();x.font='700 15px CA';
  const w1=x.measureText(p1).width+58,w2=x.measureText(p2).width+34,tot=w1+w2+10;
@@ -1030,11 +1027,10 @@ function drawWeek(days,from,to){
  const c2=$('cv2');c2.width=off.width;c2.height=off.height;
  const cx=c2.getContext('2d');cx.clearRect(0,0,c2.width,c2.height);cx.drawImage(off,0,0);
 }
-[...$('sty').children].forEach(b=>b.onclick=()=>{D.style=b.dataset.s;if(D.style==='ysm'&&S.bgKey==='bluered'){S.bgKey='ysmglow';buildPicker();}else if(D.style!=='ysm'&&(S.bgKey==='ysmgreen'||S.bgKey==='ysmglow')){S.bgKey='bluered';buildPicker();}[...$('sty').children].forEach(x=>x.classList.toggle('on',x===b));$('lgp').style.display=D.style==='league'?'block':'none';$('wkp').style.display=D.style==='week'?'block':'none';if(D.style==='league'){if(!$('lgsel').options.length)refreshLeagues();}else{D.title='';}if(D.rows.length&&D.style!=='week')drawDay();});
+[...$('sty').children].forEach(b=>b.onclick=()=>{D.style=b.dataset.s;if(D.style==='ysm'&&S.bgKey==='bluered'){S.bgKey='ysmglow';buildPicker();}else if(D.style!=='ysm'&&(S.bgKey==='ysmgreen'||S.bgKey==='ysmglow')){S.bgKey='bluered';buildPicker();}[...$('sty').children].forEach(x=>x.classList.toggle('on',x===b));$('lgp').style.display=D.style==='league'?'block':'none';if(D.style==='league'){if(!$('lgsel').options.length)refreshLeagues();}else{D.title='';}if(D.rows.length)drawDay();});
 $('dl2').onclick=()=>{$('cv2').toBlob(async b=>{const f=new File([b],'ysm-day-matches.png',{type:'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='ysm-day-matches.png';document.body.appendChild(a);a.click();a.remove();},'image/png');};
 
-buildPicker();draw();initLeagueSelects();initWeekSelects();show(0);
-function wkFromHash(){const m=location.hash.match(/^#week=(-?\d+)-(-?\d+)/);if(!m)return;D.style='week';[...$('sty').children].forEach(x=>x.classList.toggle('on',x.dataset.s==='week'));$('wkp').style.display='block';$('lgp').style.display='none';$('wkfrom').value=m[1];$('wkto').value=m[2];genWeek();}window.addEventListener('hashchange',wkFromHash);wkFromHash();
+buildPicker();draw();initLeagueSelects();show(0);
 </script></body></html>
