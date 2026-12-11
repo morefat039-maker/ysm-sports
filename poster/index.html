@@ -109,7 +109,7 @@ function best(rows,hn,an){const N=t=>(t||'').replace(/[\u0623\u0625\u0622]/g,'\u
  const S=(x,y)=>{if(x&&y&&x.length>=4&&y.length>=4&&(x.includes(y)||y.includes(x)))return .92;return sim(x,y);};
  const s1=Math.min(S(rh,hn),S(ra,an)),s2=Math.min(S(rh,an),S(ra,hn));const s=Math.max(s1,s2);if(s>bs){bs=s;b=r;}}return bs>=.55?b:null;}
 function tvMatch(tv,hn,an){const k=best(tv.kooora||[],hn,an),f=best(tv.filgoal||[],hn,an),y=best(tv.ysscores||[],hn,an),o=best(tv.overrides||[],hn,an);
- const ch=(k&&k.ch)||(f&&f.ch&&f.ch.replace(/\s*HD$/i,''))||(y&&y.ch)||(o&&o.ch)||'';const co=(k&&k.co)||(o&&o.co)||(y&&y.co)||'';const mo=(o&&o.more)||[];const uq=(a,b)=>a.concat(b.filter(x=>x&&!a.includes(x)));const chAll=uq(ch?[ch]:[],mo.map(x=>x.ch)).join(' + ');const coAll=uq(co?[co]:[],mo.map(x=>x.co)).join(' + ');const lines=[{ch,co}].concat(mo.map(x=>({ch:x.ch,co:x.co}))).filter(l=>l.ch||l.co);return {ch,co:coAll,chAll,lines,src:k?'كووورة':(f?'في الجول':(y?'يلا شووت':(o?'منشور رسمي':'')))};}
+ const ch=(o&&o.ch)||(k&&k.ch)||(f&&f.ch&&f.ch.replace(/\s*HD$/i,''))||(y&&y.ch)||'';const co=(o&&o.co)||(k&&k.co)||(y&&y.co)||'';const mo=(o&&o.more)||[];const uq=(a,b)=>a.concat(b.filter(x=>x&&!a.includes(x)));const chAll=uq(ch?[ch]:[],mo.map(x=>x.ch)).join(' + ');const coAll=uq(co?[co]:[],mo.map(x=>x.co)).join(' + ');const lines=[{ch,co}].concat(mo.map(x=>({ch:x.ch,co:x.co}))).filter(l=>l.ch||l.co);return {ch,co:coAll,chAll,lines,src:k?'كووورة':(f?'في الجول':(y?'يلا شووت':(o?'منشور رسمي':'')))};}
 const dmy=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 function t12(iso){const p=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Africa/Cairo'}).formatToParts(new Date(iso));let h=+p.find(x=>x.type==='hour').value,m=p.find(x=>x.type==='minute').value;const s=h>=12?'م':'ص';h=h%12||12;return String(h).padStart(2,'0')+':'+m+' '+s;}
 let day=0,selId=null;
@@ -876,7 +876,7 @@ function pillRow(x,T,r,y){const cy=y+40,ph=66;
 }
 const OVRP=fetch('overrides.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{window.__OVR=j||null;});
 async function drawDay(){W=1080;H=1350;
- await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA')]);try{await CHLP;}catch(e){}if(!ylogoImg)ylogoImg=await load($('ylogo').src);
+ await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA')]);try{await CHLP;await CHXP;}catch(e){}if(!ylogoImg)ylogoImg=await load($('ylogo').src);
  const rows=D.rows.filter(r=>r.on).map(r=>(r.hm||r.am)?{...r,hn:r.hm?__DASH:r.hn,hl:r.hm?null:r.hl,an:r.am?__DASH:r.an,al:r.am?null:r.al}:r);if(!rows.length){const c2=$('cv2');c2.width=W;c2.height=300;const x=c2.getContext('2d');bgFor(x,300);x.fillStyle='#fff';x.font='700 40px CA';x.textAlign='center';x.direction='rtl';x.fillText('مفيش ماتشات متحددة',W/2,150);return;}
  if(D.style==='ysm'){await drawYsm(rows);return;}if(D.style==='rowsnl'){window.NOLOGO=true;try{await drawRowsPlain(rows);}finally{window.NOLOGO=false;}return;}if(D.style==='rows'||D.style==='league'){window.WROWS=true;try{await drawRows(rows);}finally{window.WROWS=false;}return;}if(D.style==='card'){await drawCardOld(rows);return;}
  const pill=D.style==='pill';window.__dayMark=!pill;const HEAD=pill?218:330,LG=pill?80:110,RW=pill?84:150,FOOT=pill?120:140;
@@ -939,13 +939,14 @@ async function genWeek(){
     return {id:g.id,cid:g.competitionId,cn:c.name||'',cv:c.imageVersion,hn:g.homeCompetitor.name,an:g.awayCompetitor.name,
       hi:g.homeCompetitor.id,ai:g.awayCompetitor.id,hv:g.homeCompetitor.imageVersion,av:g.awayCompetitor.imageVersion,
       iso:g.startTime,ch:ch,co:co};});
+   d.rows=d.rows.filter(r=>!/beIN\s*sports?\s*hd\s*\d*\s*tr\b/i.test(String(r.ch||'').trim()));
   });
   const all=[];days.forEach(d=>{if(d.rows&&d.rows.length)all.push.apply(all,d.rows);});
   if(!all.length){$('rows').innerHTML='<p class="note">مفيش ماتشات في الأيام دي.</p>';mk.textContent='جهّز بوستر اليوم';return;}
   await Promise.all(all.flatMap(r=>[loadRemote(tl(r.hi,r.hv)).then(v=>r.hl=v),loadRemote(tl(r.ai,r.av)).then(v=>r.al=v)]));
   const cs=new Set(all.map(r=>r.cid));
   await Promise.all([...cs].map(async c=>{const r=all.find(v=>v.cid===c);const im=await loadRemote(cl(c,r.cv));all.filter(v=>v.cid===c).forEach(v=>v.ll=im);}));
-  try{await CHLP;}catch(e){}
+  try{await CHLP;await CHXP;}catch(e){}
   if(tok!==WKTOK)return;
   window.__WEEK=days.filter(d=>d.rows&&d.rows.length);
   drawWeek(window.__WEEK,from,to);
@@ -955,6 +956,19 @@ async function genWeek(){
   $('cv2').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){$('rows').innerHTML='<p class="note">حصلت مشكلة في تجهيز البوستر، جرب تاني.</p>';mk.textContent='جهّز بوستر اليوم';}
 }
+const CHX={onsport:'/ch/onsport.png',alkassm:'/ch/alkass.png',thmanyah:'/ch/thmanyah.png',bein:'/ch/bein.png',sporttv:'/ch/sporttv.png',iraqia:'/ch/iraqia.png',starzb:'/ch/starz.png'};
+const CHXP=Promise.all(Object.keys(CHX).map(k=>new Promise(res=>{const i=new Image();i.onload=()=>{CHL[k]=i;res();};i.onerror=res;i.src=CHX[k];})));
+function chMark(s){s=String(s||'').trim();if(!s)return null;
+ if(/bein/i.test(s)){const m=s.match(/(\d)/);if(/xtra/i.test(s))return {img:CHL.bein,num:m?m[1]:''};const k=m?('bein'+m[1]):'';if(k&&CHL[k]&&CHL[k].naturalWidth)return {img:CHL[k],num:''};return {img:CHL.bein,num:m?m[1]:''};}
+ if(/starz/i.test(s))return {img:CHL.starzb||CHL.starz,num:''};
+ if(/mbc.*(action|\u0627\u0643\u0634\u0646)/i.test(s))return {img:CHL.mbcaction,num:''};
+ if(/mbc.*(\u0634\u0627\u0647\u062f|shahid)/i.test(s))return {img:CHL.shahid,num:''};
+ if(/\u062b\u0645\u0627\u0646\u064a\u0629|thmanyah/i.test(s)){const m=s.match(/(\d)/);return {img:CHL.thmanyah,num:m?m[1]:''};}
+ if(/\u0627\u0644\u0643\u0623\u0633|\u0627\u0644\u0643\u0627\u0633|alkass/i.test(s)){const m=s.match(/(\d)/);return {img:CHL.alkassm,num:m?m[1]:''};}
+ if(/on\s*sport|\u0623\u0648\u0646\s*\u0633\u0628\u0648\u0631\u062a|\u0627\u0648\u0646\s*\u0633\u0628\u0648\u0631\u062a/i.test(s))return {img:CHL.onsport,num:''};
+ if(/sport\s*tv/i.test(s)){const m=s.match(/(\d)/);return {img:CHL.sporttv,num:m?m[1]:''};}
+ if(/\u0627\u0644\u0639\u0631\u0627\u0642\u064a\u0629/i.test(s))return {img:CHL.iraqia,num:''};
+ return null;}
 function drawWeek(days,from,to){
  const W2=1080,HEAD=190,DH=30,RH=58,GAP=12,FOOT=124;
  const LB=26,LGAP=9;
@@ -1001,25 +1015,30 @@ function drawWeek(days,from,to){
     const cy=y2+LB+i*RH+RH/2;
     if(i){x.fillStyle='#e7edf6';x.fillRect(pp1+2,cy-RH/2,x1-pp1-2,1);}
     txtAt(x,wkTime(r.iso),x1-16,cy+1,17,{al:'right',dir:'ltr',w:800,c:'#12294a',max:90});
-    x.save();x.font='700 15px CA';
-    const whn=Math.min(x.measureText(r.hn).width,140),wan=Math.min(x.measureText(r.an).width,140);
+    const CR=34,CF=17,CM=146;
+    x.save();x.font='700 '+CF+'px CA';
+    const whn=Math.min(x.measureText(r.hn).width,CM),wan=Math.min(x.measureText(r.an).width,CM);
     x.restore();
-    const gW=30+6+wan+14+20+14+whn+6+30,gx=Math.round(950-gW);
-    if(r.al){const f=fit(r.al,30,30);x.drawImage(r.al,gx+15-f[0]/2,cy-f[1]/2,f[0],f[1]);}
-    const _wan=txtAt(x,r.an,gx+36,cy+1,15,{al:'left',w:700,c:'#12294a',max:140});
-    const mkx=gx+36+Math.min(_wan,wan)+14;
+    const gW=CR+6+wan+14+20+14+whn+6+CR,gx=Math.round(950-gW);
+    if(r.al){const f=fit(r.al,CR,CR);x.drawImage(r.al,gx+CR/2-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+    const _wan=txtAt(x,r.an,gx+CR+6,cy+1,CF,{al:'left',w:700,c:'#12294a',max:CM});
+    const mkx=gx+CR+6+Math.min(_wan,wan)+14;
     if(r.ll){const f=fit(r.ll,20,20);x.drawImage(r.ll,mkx+10-f[0]/2,cy-f[1]/2,f[0],f[1]);}
     const hr=mkx+20+14+whn;
-    txtAt(x,r.hn,hr,cy+1,15,{al:'right',w:700,c:'#12294a',max:140});
-    if(r.hl){const f=fit(r.hl,30,30);x.drawImage(r.hl,hr+6+15-f[0]/2,cy-f[1]/2,f[0],f[1]);}
-    const ch=(r.ch||'').replace(/\s*HD$/i,'').replace(/^bein\s*sports?\s*/i,'beIN ').replace(/^bein\s*xtra\s*/i,'beIN XTRA ').trim();
-    const isStarz=/starz/i.test(ch);
-    const im=isStarz?CHL.starz:null;
-    x.save();x.font='800 12px CA';
-    const bw=ch?104:0;
+    txtAt(x,r.hn,hr,cy+1,CF,{al:'right',w:700,c:'#12294a',max:CM});
+    if(r.hl){const f=fit(r.hl,CR,CR);x.drawImage(r.hl,hr+6+CR/2-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+    const chRaw=(r.ch||'').trim();
+    const ch=chRaw.replace(/\s*HD$/i,'').replace(/^bein\s*sports?\s*/i,'beIN ').replace(/^bein\s*xtra\s*/i,'beIN XTRA ').trim();
+    const mkk=ch?chMark(chRaw):null;
+    x.save();x.font='900 13px CA';
+    const padP=8,hMaxP=19,wMaxP=110;
+    let lwP=0,lhP=0,numP=0;
+    if(mkk&&mkk.img&&mkk.img.naturalWidth){lhP=hMaxP;lwP=lhP*mkk.img.width/mkk.img.height;if(lwP>wMaxP){lwP=wMaxP;lhP=lwP*mkk.img.height/mkk.img.width;}if(mkk.num)numP=x.measureText(mkk.num).width+3;}
+    const bw=(mkk&&lwP)?Math.round(padP*2+lwP+numP):(ch?104:0);
     const bx=pp1-12-bw;
     if(bw){x.fillStyle='#fff';x.strokeStyle='rgba(18,41,74,.22)';x.lineWidth=1;x.beginPath();x.roundRect(bx,cy-13,bw,26,6);x.fill();x.stroke();x.restore();
-      if(im){const f=fit(im,bw-14,15);x.drawImage(im,bx+(bw-f[0])/2,cy-f[1]/2,f[0],f[1]);}
+      if(mkk&&lwP){x.drawImage(mkk.img,bx+padP,cy-lhP/2,lwP,lhP);
+        if(mkk.num){x.save();x.font='900 13px CA';x.textAlign='left';x.textBaseline='middle';x.direction='ltr';x.fillStyle='#12294a';x.fillText(mkk.num,bx+padP+lwP+2,cy+1);x.restore();}}
       else{txtAt(x,ch,bx+bw/2,cy+1,12,{w:800,c:'#12294a',max:bw-10,dir:/[A-Za-z]/.test(ch)?'ltr':'rtl'});}}
     else x.restore();
     const co=(r.co&&r.co.trim()&&r.co.trim()!=='-')?r.co.trim():'';
