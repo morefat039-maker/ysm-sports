@@ -990,11 +990,11 @@ function drawWeek(days,from,to){
    const cy=y+DH+i*RH+RH/2;
    if(i){x.fillStyle='#e7edf6';x.fillRect(x0,cy-RH/2,x1-x0,1);}
    txtAt(x,wkTime(r.iso),x1-16,cy+1,17,{al:'right',dir:'ltr',w:800,c:'#12294a',max:90});
-   if(r.hl){const f=fit(r.hl,30,30);x.drawImage(r.hl,925-f[0]/2,cy-f[1]/2,f[0],f[1]);}
-   txtAt(x,r.hn,895,cy+1,15,{al:'right',w:700,c:'#12294a',max:145});
-   if(r.ll){const f=fit(r.ll,20,20);x.drawImage(r.ll,720-f[0]/2,cy-f[1]/2,f[0],f[1]);}
-   txtAt(x,r.an,557,cy+1,15,{al:'left',w:700,c:'#12294a',max:145});
-   if(r.al){const f=fit(r.al,30,30);x.drawImage(r.al,530-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+   if(r.hl){const f=fit(r.hl,30,30);x.drawImage(r.hl,930-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+   const _whn=txtAt(x,r.hn,903,cy+1,15,{al:'right',w:700,c:'#12294a',max:140});
+   const _wan=txtAt(x,r.an,578,cy+1,15,{al:'left',w:700,c:'#12294a',max:140});
+   if(r.ll){const f=fit(r.ll,20,20);const lx=((578+_wan)+(903-_whn))/2;x.drawImage(r.ll,lx-f[0]/2,cy-f[1]/2,f[0],f[1]);}
+   if(r.al){const f=fit(r.al,30,30);x.drawImage(r.al,548-f[0]/2,cy-f[1]/2,f[0],f[1]);}
    // channel badge + commentator, inside the row at its left end
    const ch=(r.ch||'').replace(/\s*HD$/i,'').replace(/^bein\s*sports?\s*/i,'beIN ').replace(/^bein\s*xtra\s*/i,'beIN XTRA ').trim();
    const isStarz=/starz/i.test(ch);
