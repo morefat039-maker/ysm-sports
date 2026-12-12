@@ -1,5 +1,7 @@
 // Expected/official press lineups store (Edge Config item "pressxi").
-// GET: public map gameId -> entry {side,formation,source,lines,official?}
+// GET: public map gameId -> entry {side,formation,source,lines,official?,photos?,nums?}
+// photos: {playerName: imageUrl} and nums: {playerName: shirtNumber} fill a player the
+// 365 lineup match could not resolve; the 365 photo/number still wins when it resolves.
 // POST (secret): {gameId, entry} upsert, or {delete: gameId} remove.
 const { ecItems, kvGet, kvSet } = require('./_push.js');
 const getMap = async () => (await kvGet('pressxi')) || ((await ecItems()).pressxi || {});
