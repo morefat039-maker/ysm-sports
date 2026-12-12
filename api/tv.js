@@ -191,7 +191,14 @@ module.exports = async (req, res) => {
     if (changed) await kvSet('tvcache', cache);
     cached = list.filter(x => x.ch || x.co);
   } catch (e) { out.errors.push('tvcache: ' + e); }
-  for (const c of cached) if (!mergedOv.some(x => x.home === c.home && x.away === c.away)) mergedOv.push({ home: c.home, away: c.away, ch: c.ch, co: c.co });
+  // The cache keeps spellings from whichever feed answered first ("فينيسا" vs "فينيزيا"), so an
+  // entry that only exists in the cache can shadow a curated one for the same match. Compare
+  // loosely and let the curated row win.
+  const nk = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, '').replace(/(.)\1+/g, '$1');
+  for (const c of cached) {
+    const dup = mergedOv.some(x => nk(x.home) === nk(c.home) && nk(x.away) === nk(c.away));
+    if (!dup) mergedOv.push({ home: c.home, away: c.away, ch: c.ch, co: c.co });
+  }
   out.overrides = mergedOv.map(o => { const r = { home: o.home, away: o.away, ch: o.ch || '', co: o.co || '' }; if (o.force) r.force = true; if (Array.isArray(o.more) && o.more.length) r.more = o.more.map(x => ({ ch: x.ch || '', co: x.co || '' })); return r; });
   out.manual = dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }));
   const empty = !out.kooora.length && !out.filgoal.length && !out.ysscores.length;
