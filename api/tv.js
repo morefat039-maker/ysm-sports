@@ -149,10 +149,17 @@ async function yalla(date, covered) {
   return { url: base + '?date=' + date, rows };
 }
 
+// Short in-process cache: the upstream scrapes (kooora + filgoal + yalla) take 6-17s, and the
+// app aborts the call after a few seconds, which used to leave every channel badge blank.
+const TVCACHE = global.__TVCACHE || (global.__TVCACHE = {});
+const TVTTL = 180e3;   // serve a fresh-enough copy for 3 minutes
+const TVSTALE = 900e3; // on upstream trouble, fall back to a copy up to 15 minutes old
 module.exports = async (req, res) => {
   const date = String((req.query && req.query.date) || '');
   res.setHeader('content-type', 'application/json; charset=utf-8');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { res.statusCode = 400; return res.end('{"error":"date=YYYY-MM-DD"}'); }
+  const hit = TVCACHE[date];
+  if (hit && Date.now() - hit.t < TVTTL) { res.setHeader('cache-control', 's-maxage=60'); return res.end(hit.b); }
   const out = { date, kooora: [], filgoal: [], ysscores: [], overrides: [], koooraUrl: null, ysUrl: null, errors: [] };
   const [k, f] = await Promise.allSettled([kooora(date), filgoal(date)]);
   if (k.status === 'fulfilled') { out.kooora = k.value.rows; out.koooraUrl = k.value.url; } else out.errors.push('kooora: ' + k.reason);
@@ -187,6 +194,10 @@ module.exports = async (req, res) => {
   for (const c of cached) if (!mergedOv.some(x => x.home === c.home && x.away === c.away)) mergedOv.push({ home: c.home, away: c.away, ch: c.ch, co: c.co });
   out.overrides = mergedOv.map(o => { const r = { home: o.home, away: o.away, ch: o.ch || '', co: o.co || '' }; if (o.force) r.force = true; if (Array.isArray(o.more) && o.more.length) r.more = o.more.map(x => ({ ch: x.ch || '', co: x.co || '' })); return r; });
   out.manual = dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }));
-  res.setHeader('cache-control', out.errors.length || (!out.kooora.length && !out.filgoal.length && !out.ysscores.length) ? 'no-store' : 's-maxage=45');
-  res.end(JSON.stringify(out));
+  const empty = !out.kooora.length && !out.filgoal.length && !out.ysscores.length;
+  const body = JSON.stringify(out);
+  if (empty && hit && Date.now() - hit.t < TVSTALE) { res.setHeader('cache-control', 'no-store'); return res.end(hit.b); }
+  if (!empty) TVCACHE[date] = { t: Date.now(), b: body };
+  res.setHeader('cache-control', out.errors.length || empty ? 'no-store' : 's-maxage=45');
+  res.end(body);
 };
