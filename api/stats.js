@@ -1,5 +1,5 @@
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-const IDS = [572, 573, 7685, 552, 624, 627, 7, 11, 17, 25, 35, 649, 57, 73, 78, 623, 568, 8400, 5582];
+const IDS = [572, 573, 7685, 552, 624, 627, 7, 11, 17, 25, 35, 649, 57, 73, 78, 623, 568, 8400, 5582, 8268];
 const BASE = 'https://webws.365scores.com/web/stats/?appTypeId=5&langId=27&timezoneName=Africa/Cairo&userCountryId=21&competitions=';
 const KINDS = { goals: 'الأهداف', assists: 'صناعة', cs: 'شباك نظيفة' };
 async function get(u) { let err; for (let i = 0; i < 3; i++) { try { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 8000); const r = await fetch(u, { headers: { 'user-agent': UA, 'accept-language': 'ar' }, signal: ac.signal }); clearTimeout(to); if (!r.ok) throw new Error(u + ' ' + r.status); return await r.text(); } catch (e) { err = e; await new Promise(r => setTimeout(r, 400)); } } throw err; }
