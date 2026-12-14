@@ -27,7 +27,37 @@ select{width:100%;font-family:inherit;font-size:15px;border:1px solid var(--h);b
 .bgp{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}.bgt{flex:0 0 auto;width:84px;padding:4px;border-radius:12px;text-align:center;font-size:11px}.bgt canvas{width:72px;height:90px;border-radius:8px;margin:0;display:block}.bgt.on{border:2px solid var(--t);background:#eef5f2}.bgt span{display:block;margin-top:3px}
 canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;touch-action:none}
 .note{font-size:12px;color:var(--ink2);margin-top:6px}
-</style></head><body><div class="wrap">
+</style><script>
+(function(){
+  var OV = {"2026-12-15":[
+    ["يوروبا","مالقا","MBC","عبدالعزيز السير"],
+    ["زامورا","ريال بيتيس","MBC","فهد الدريبي"],
+    ["أنتيكيرا","فياريال","MBC","نورالدين ايت علي"],
+    ["كارتاخينا","إشبيلية","MBC","عبدالله الشهري"],
+    ["ريال سرقسطة","برشلونة","MBC","أحمد النفيسة"],
+    ["مانشستر سيتي","برادفورد سيتي","beIN 1","حسن العيدروس"],
+    ["بولونيا","باليرمو","MBC Action","محمد أبو كبده"],
+    ["الحزم","القادسية","ثمانية",""],
+    ["الأهلي","الاتفاق","ثمانية",""]
+  ]};
+  var of = window.fetch;
+  window.fetch = function(u){
+    var url = (typeof u === "string") ? u : ((u && u.url) || "");
+    var p = of.apply(this, arguments);
+    if (!/\/api\/tv\?/.test(url)) return p;
+    var m = url.match(/date=(\d{4}-\d{2}-\d{2})/);
+    var rows = (m && OV[m[1]]) || [];
+    if (!rows.length) return p;
+    return p.then(function(res){
+      return res.clone().json().then(function(j){
+        j.overrides = (j.overrides || []).concat(rows.map(function(x){ return {home:x[0], away:x[1], ch:x[2], co:x[3], force:true}; }));
+        return new Response(JSON.stringify(j), {status:200, headers:{"content-type":"application/json; charset=utf-8"}});
+      }).catch(function(){ return res; });
+    });
+  };
+})();
+</script>
+</head><body><div class="wrap">
 <div class="card"><h1>صانع بوستر الماتشات</h1><img class="logo" id="ylogo" alt="YSM"><p class="sub">اختار الماتش، ارفع صورة اللاعب (مقصوصة PNG)، ونزّل البوستر.</p></div>
 <div class="card"><h2>١. اختار الماتش</h2><div class="days" id="days"></div><div id="list" class="sub">جاري التحميل...</div></div>
 <div class="card"><h2>٢. البيانات (تقدر تعدل أي حاجة)</h2>
