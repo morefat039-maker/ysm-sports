@@ -797,10 +797,10 @@ async function drawRows(rows){
    {
     const _items=[];
     _pairs.forEach(l=>{
-     const k=chLogoKey(l.ch||'');const im=(k&&k!=='thmanyah')&&CHL[k]?CHL[k]:null;
+     const k=chLogoKey(l.ch||'');const im=k&&CHL[k]?CHL[k]:null;
      const co=(l.co&&l.co.trim()&&l.co.trim()!=='-')?l.co.trim():'';
      const _ci=im?chInfo(l.ch||''):null;
-     const _pl=(im&&_ci&&_ci.k==='onsport'&&(_ci.tag==='PLUS'||_ci.tag==='1'))?_ci.tag:'';
+     const _pl='';
      if(im)_items.push({im,k,plate:_pl});
      if(!im&&l.ch)_items.push({t:l.ch});
      if(co)_items.push({t:'المعلق: '+co});
