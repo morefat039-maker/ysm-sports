@@ -43,7 +43,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;t
       if(!rows.length)return p;
       return p.then(function(res){
         return res.clone().json().then(function(j){
-          j.overrides=(j.overrides||[]).concat(rows.map(function(x){return {home:x[0],away:x[1],ch:x[2],co:x[3],force:true};}));
+          j.overrides=rows.map(function(x){return {home:x[0],away:x[1],ch:x[2],co:x[3],force:true};}).concat(j.overrides||[]);
           return new Response(JSON.stringify(j),{status:200,headers:{'content-type':'application/json; charset=utf-8'}});
         }).catch(function(){return res;});
       });
@@ -763,7 +763,7 @@ async function drawRows(rows){
  const WB=!!window.WROWS;
  const WW=960,HEAD=92,LH=40,LG=12,RH=46,FOOT=56;
  const lgs=[...new Set(rows.map(r=>r.cid))];
- const RHr=r=>RH;const h=Math.max(D.style==='league'?0:1200,HEAD+lgs.length*(LH+LG)+rows.reduce((a,r)=>a+RHr(r),0)+FOOT);
+ const RHr=r=>RH;const h=Math.max(WB?0:(D.style==='league'?0:1200),HEAD+lgs.length*(LH+LG)+rows.reduce((a,r)=>a+RHr(r),0)+FOOT);
  const sc=Math.min(2,Math.sqrt(14e6/(WW*h)));
  const c2=$('cv2');c2.width=Math.round(WW*sc);c2.height=Math.round(h*sc);const x=c2.getContext('2d');x.scale(sc,sc);
  if(WB){const gw=x.createLinearGradient(0,0,0,h);gw.addColorStop(0,'#ffffff');gw.addColorStop(1,'#f6fbf8');x.fillStyle=gw;}else{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a2a1a');g.addColorStop(.18,'#06170f');g.addColorStop(1,'#030d08');x.fillStyle=g;}x.fillRect(0,0,WW,h);
@@ -797,7 +797,7 @@ async function drawRows(rows){
    {
     const _items=[];
     _pairs.forEach(l=>{
-     const k=chLogoKey(l.ch||'');const im=k&&CHL[k]?CHL[k]:null;
+     const k=chLogoKey(l.ch||'');const im=(k&&k!=='thmanyah')&&CHL[k]?CHL[k]:null;
      const co=(l.co&&l.co.trim()&&l.co.trim()!=='-')?l.co.trim():'';
      const _ci=im?chInfo(l.ch||''):null;
      const _pl=(im&&_ci&&_ci.k==='onsport'&&(_ci.tag==='PLUS'||_ci.tag==='1'))?_ci.tag:'';
