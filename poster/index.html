@@ -39,11 +39,26 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;t
     var m=url.match(/date=(\d{4}-\d{2}-\d{2})/);
     if(!m)return p;
     return sdp.then(function(){
-      var rows=(SD&&SD.tv&&SD.tv[m[1]])||[];
-      if(!rows.length)return p;
+      var rows=((SD&&SD.tv&&SD.tv[m[1]])||[]).slice();
+      var rules=(SD&&SD.rules)||[];
       return p.then(function(res){
         return res.clone().json().then(function(j){
-          j.overrides=rows.map(function(x){return {home:x[0],away:x[1],ch:x[2],co:x[3],force:true};}).concat(j.overrides||[]);
+          var all=rows.slice();
+          if(rules.length){
+            [j.kooora||[],j.filgoal||[],j.ysscores||[]].forEach(function(list){
+              list.forEach(function(row){
+                if(!row||!row.home||!row.away||!row.league)return;
+                rules.forEach(function(rule){
+                  if(String(row.league).indexOf(rule.league)>=0){
+                    var dup=all.some(function(x){return x[0]===row.home&&x[1]===row.away;});
+                    if(!dup) all.push([row.home,row.away,rule.ch,rule.co]);
+                  }
+                });
+              });
+            });
+          }
+          if(!all.length)return res;
+          j.overrides=all.map(function(x){return {home:x[0],away:x[1],ch:x[2],co:x[3],force:true};}).concat(j.overrides||[]);
           return new Response(JSON.stringify(j),{status:200,headers:{'content-type':'application/json; charset=utf-8'}});
         }).catch(function(){return res;});
       });
