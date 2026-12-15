@@ -61,7 +61,7 @@
 </style><style>.ch-l[alt="Alkass"]{height:15px}.ch-l[alt="Alkass"]+.ch-n{background:#8a1538}.ch-l{height:13px;vertical-align:middle;margin:0 2px}.ch-n{display:inline-block;background:#5b2a86;color:#fff;border-radius:3px;padding:0 4px;font-size:10px;line-height:14px;vertical-align:middle;margin-inline-start:2px}.sc-tv{font-size:11px;color:var(--ds-ink-2);margin-top:3px;line-height:1.5;max-width:210px;text-align:center}</style><script>
 (function(){
   var SD=null;
-  var sdp=fetch('/site-data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){SD=j;return j;}).catch(function(){return null;});
+  var sdp=fetch('https://raw.githubusercontent.com/morefat039-maker/ysm-sports/main/site-data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j)return j;return fetch('/site-data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;});}).catch(function(){return fetch('/site-data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}).then(function(j){SD=j;return j;});
   var of=window.fetch;
   window.fetch=function(u){
     var url=(typeof u==='string')?u:((u&&u.url)||'');
