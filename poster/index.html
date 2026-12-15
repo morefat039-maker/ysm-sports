@@ -30,7 +30,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;t
 </style><script>
 (function(){
   var SD=null;
-  var sdp=fetch('/site-data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){SD=j;return j;}).catch(function(){return null;});
+  var sdp=fetch('https://raw.githubusercontent.com/morefat039-maker/ysm-sports/main/site-data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j)return j;return fetch('/site-data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;});}).catch(function(){return fetch('/site-data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}).then(function(j){SD=j;return j;});
   var of=window.fetch;
   window.fetch=function(u){
     var url=(typeof u==='string')?u:((u&&u.url)||'');
