@@ -811,33 +811,31 @@ async function drawRows(rows){
    txtAt(x,r.hn,844,cy+1,20,{al:'right',max:130,c:WB?'#10241a':'#fff'});
    if(r.al){const [w,hh]=fit(r.al,32,32);x.drawImage(r.al,566-w/2,cy-hh/2,w,hh);}
    txtAt(x,r.an,544,cy+1,20,{al:'right',max:130,c:WB?'#10241a':'#fff'});
-   {const _L=rowLines(r);
-   if(_L&&_L.length>1){_L.forEach((l,i)=>tvLineX(x,l,414,cy+(i-(_L.length-1)/2)*22,15,'right',386));}
-   else{
-   const _pairs=((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(l=>l&&(l.ch||l.co)).slice(0,2);
    {
-    const _items=[];
-    _pairs.forEach(l=>{
+   const _Ls=rowLines(r);
+   const _groups=(_Ls&&_Ls.length>1)?_Ls.map(function(l){return [l];}):[((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(function(l){return l&&(l.ch||l.co);}).slice(0,2)];
+   _groups.forEach(function(_pairs,_gi){
+   const _gy=cy+(_groups.length>1?((_gi-(_groups.length-1)/2)*22):0);
+   const _items=[];
+   _pairs.forEach(function(l){
      const k=chLogoKey(l.ch||'');const im=k&&CHL[k]?CHL[k]:null;
      const co=(l.co&&l.co.trim()&&l.co.trim()!=='-')?l.co.trim():'';
-     const _ci=im?chInfo(l.ch||''):null;
-     const _pl='';
-     if(im)_items.push({im,k,plate:_pl});
+     if(im)_items.push({im:im,k:k});
      if(!im&&l.ch)_items.push({t:l.ch});
      if(co)_items.push({t:'المعلق: '+co});
-    });
-    if(_items.length){
-     const _h=_pairs.length>1?12:15,_gap=6;
-     const _ff=t=>/^[\x20-\x7E]+$/.test(t)?'OS':'CA';
-     const _measure=fs=>_items.reduce((a,it,i)=>{if(it.im){let w=_h*it.im.width/it.im.height;if(it.plate){x.save();x.font='800 '+(_h*.5)+'px CA';w+=_h*.12+x.measureText(it.plate).width+_h*.45;x.restore();}return a+w+(i?_gap:0);}x.save();x.font='700 '+fs+'px '+_ff(it.t);const w=x.measureText(it.t).width;x.restore();return a+w+(i?_gap:0);},0);
-     let _fs=12;while(_fs>9&&_measure(_fs)>386)_fs-=1;
-     let _x=414-_measure(_fs);
-     _items.slice().reverse().forEach(it=>{
-      if(it.im){const w0=_h*it.im.width/it.im.height;let _pw=0,_g2=0;if(it.plate){x.save();x.font='800 '+(_h*.5)+'px CA';_pw=x.measureText(it.plate).width+_h*.45;_g2=_h*.12;x.restore();}const w=w0+_g2+_pw;if(WB&&/^(alkass|kass\d|onsport_w|onsportmax)$/.test(it.k||'')){x.save();x.fillStyle='#0b2a1a';x.beginPath();x.roundRect(_x-3,cy-_h/2-2.5,w+6,_h+5,3);x.fill();x.restore();}x.drawImage(it.im,_x,cy-_h/2,w0,_h);if(_pw){x.save();x.fillStyle='#593289';x.beginPath();x.roundRect(_x+w0+_g2,cy-_h/2,_pw,_h,Math.round(_h*.16));x.fill();x.fillStyle='#fff';x.font='800 '+(_h*.5)+'px CA';x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.fillText(it.plate,_x+w0+_g2+_pw/2,cy+1);x.restore();}_x+=w+_gap;}
-      else{x.save();x.font='700 '+_fs+'px '+_ff(it.t);x.textAlign='left';x.textBaseline='middle';x.direction='rtl';x.fillStyle=WB?'#1b4a33':'#d6f5e3';x.fillText(it.t,_x,cy+1);const w=x.measureText(it.t).width;x.restore();_x+=w+_gap;}
-     });
-    }
-   }}}
+   });
+   if(!_items.length)return;
+   const _h=15,_gap=6;
+   const _ff=function(t){return /^[\x20-\x7E]+$/.test(t)?'OS':'CA';};
+   const _measure=function(fs){return _items.reduce(function(a,it,i){if(it.im){return a+_h*it.im.width/it.im.height+(i?_gap:0);}x.save();x.font='700 '+fs+'px '+_ff(it.t);const w=x.measureText(it.t).width;x.restore();return a+w+(i?_gap:0);},0);};
+   let _fs=12;while(_fs>9&&_measure(_fs)>386)_fs-=1;
+   let _x=414-_measure(_fs);
+   _items.slice().reverse().forEach(function(it){
+     if(it.im){const w0=_h*it.im.width/it.im.height;if(WB&&/^(alkass|kass\d|onsport_w|onsportmax)$/.test(it.k||'')){x.save();x.fillStyle='#0b2a1a';x.beginPath();x.roundRect(_x-3,_gy-_h/2-2.5,w0+6,_h+5,3);x.fill();x.restore();}x.drawImage(it.im,_x,_gy-_h/2,w0,_h);_x+=w0+_gap;}
+     else{x.save();x.font='700 '+_fs+'px '+_ff(it.t);x.textAlign='left';x.textBaseline='middle';x.direction='rtl';x.fillStyle=WB?'#1b4a33':'#d6f5e3';x.fillText(it.t,_x,_gy+1);const w=x.measureText(it.t).width;x.restore();_x+=w+_gap;}
+   });
+   });
+   }
    y+=rh;});
   y+=LG;
  });
