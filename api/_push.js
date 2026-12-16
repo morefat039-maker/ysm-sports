@@ -3,7 +3,8 @@ const webpush = require('web-push');
 const EC = process.env.EC_ID;
 const TOK = process.env.VERCEL_TOKEN;
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
-const TEAM_SLUGS = ['al-ahly-sc', 'real-madrid'];
+// Al Ahly / Real Madrid push notifications were removed at the user's request (Dec 16, 2026).
+const TEAM_SLUGS = [];
 const B365 = 'https://webws.365scores.com/web';
 const Q365 = 'appTypeId=5&langId=27&timezoneName=Africa/Cairo&userCountryId=21';
 
