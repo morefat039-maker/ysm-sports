@@ -39,16 +39,60 @@ async function sendAll(subs, payload) {
 // State store on Render Key Value (Redis). One JSON document per key, same names as before.
 const { kvGetRaw, kvSetRaw } = require('./_kv.js');
 const _lastGood = new Map();
+// How many entries a stored document holds, and whether it is a plain list.
+// The write guard uses this so a flaky first read can never persist a stub over real data.
+function shapeOf(v) {
+  if (v === null || v === undefined) return { n: 0, arr: false };
+  if (Array.isArray(v)) return { n: v.length, arr: true };
+  if (typeof v !== 'object') return { n: 0, arr: false };
+  if (v.v !== undefined) return shapeOf(v.v);
+  if (v.games && typeof v.games === 'object' && !Array.isArray(v.games)) return { n: Object.keys(v.games).length, arr: false };
+  return { n: Object.keys(v).length, arr: false };
+}
+// Redis on a cold connection can answer the very first GET with nothing.
+// Read once more before believing an empty answer.
+async function kvRead(name) {
+  let s = await kvGetRaw(name).catch(() => null);
+  if (s === null || s === undefined || s === '') {
+    await new Promise(r => setTimeout(r, 300));
+    const s2 = await kvGetRaw(name).catch(() => null);
+    if (s2 !== null && s2 !== undefined && s2 !== '') {
+      console.error('[kv] empty first read for "' + name + '", retry returned ' + s2.length + ' bytes');
+      s = s2;
+    }
+  }
+  return s;
+}
 async function kvGet(name) {
   try {
-    const s = await kvGetRaw(name);
+    const s = await kvRead(name);
     if (s === null || s === undefined) return null;
     const j = JSON.parse(s);
     if (j && typeof j === 'object') { _lastGood.set(name, j); return j; }
   } catch (e) {}
   return _lastGood.has(name) ? _lastGood.get(name) : null;
 }
+// Guard against the read-modify-write data loss: if the callers' read came back empty,
+// they build a map with just the new entry, and writing it wipes the document. So before
+// persisting, read the stored copy once and refuse a write that collapses it.
+// Normal writes (same size, larger, or a small shrink) go through untouched.
 async function kvSet(name, value) {
+  let prev = null;
+  try { const s = await kvRead(name); if (s) prev = JSON.parse(s); } catch (e) {}
+  const A = shapeOf(prev), B = shapeOf(value);
+  const wiped = A.n > 0 && B.n === 0 && !B.arr;
+  const stub = A.n >= 3 && B.n <= 1;
+  const collapsed = A.n >= 8 && B.n * 8 <= A.n;
+  if (wiped || stub || collapsed) {
+    const msg = '[kv] refused write to "' + name + '": stored ' + A.n + ' entries, incoming ' + B.n + ' — kept the stored copy';
+    console.error(msg);
+    const err = new Error(msg);
+    err.code = 'KV_SHRINK_GUARD';
+    err.key = name;
+    err.stored = A.n;
+    err.incoming = B.n;
+    throw err;
+  }
   await kvSetRaw(name, JSON.stringify(value));
   _lastGood.set(name, value);
 }
