@@ -138,7 +138,7 @@ $('tvr').onclick=retry;$('tvr2').onclick=retry;
 // auto-refresh: pick up channel/commentator as soon as Kooora/Filgoal publish them (fills EMPTY fields only, never overwrites typed text)
 setInterval(async()=>{try{const tv=await tvFor(day);if(!tv||tv.failed)return;
  if(selId&&S.hn){const m=tvMatch(tv,S.hr||S.hn,S.ar||S.an);let ch=false;if(m.ch&&!$('ch').value){S.ch=m.ch;$('ch').value=m.ch;ch=true;}if(m.co&&!$('co').value){S.co=m.co;$('co').value=m.co;ch=true;}if(ch){S.lines=m.lines;S.lk=S.ch+'|'+S.co;setTV('اتحدّثت القناة/المعلق تلقائي من '+m.src);draw();}}
- if(D.rows.length){let ch=false;D.rows.forEach(r=>{const m=tvMatch(tv,r.hn,r.an);if(m.ch&&!r.ch){r.ch=m.chAll||m.ch;r.src=m.src;ch=true;}if(m.co&&!r.co){r.co=m.co;ch=true;}});if(ch)drawDay();}
+ if(D.rows.length){let ch=false;D.rows.forEach(r=>{const m=tvMatch(tv,r.hn,r.an);if(m.ch&&!r.ch){r.ch=m.chAll||m.ch;r.src=m.src;r.lines=m.lines;ch=true;}if(m.co&&!r.co){r.co=m.co;ch=true;}});if(ch){D.rows.forEach(r=>{r.lk=(r.ch||'')+'|'+(r.co||'');});drawDay();}}
 }catch(e){}},150000);
 function nz(s){return String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/غ/g,'ج').replace(/گ/g,'ك').replace(/ڤ/g,'ف').replace(/[^\u0621-\u064A0-9a-zA-Z ]/g,' ').split(' ').filter(w=>w&&!['نادي','فريق','اف','سي','اس','كلوب','ستاد'].includes(w)).map(w=>w.replace(/^ال/,'')).join('');}
 function bg(s){const r=[];for(let i=0;i<s.length-1;i++)r.push(s.slice(i,i+2));return r;}
@@ -782,7 +782,7 @@ async function drawRows(rows){
  const WB=!!window.WROWS;
  const WW=960,HEAD=92,LH=40,LG=12,RH=46,FOOT=56;
  const lgs=[...new Set(rows.map(r=>r.cid))];
- const RHr=r=>RH;const h=Math.max(WB?0:(D.style==='league'?0:1200),HEAD+lgs.length*(LH+LG)+rows.reduce((a,r)=>a+RHr(r),0)+FOOT);
+ const RHr=r=>{const L=rowLines(r);return (L&&L.length>1)?RH+(L.length-1)*22:RH;};const h=Math.max(WB?0:(D.style==='league'?0:1200),HEAD+lgs.length*(LH+LG)+rows.reduce((a,r)=>a+RHr(r),0)+FOOT);
  const sc=Math.min(2,Math.sqrt(14e6/(WW*h)));
  const c2=$('cv2');c2.width=Math.round(WW*sc);c2.height=Math.round(h*sc);const x=c2.getContext('2d');x.scale(sc,sc);
  if(WB){const gw=x.createLinearGradient(0,0,0,h);gw.addColorStop(0,'#ffffff');gw.addColorStop(1,'#f6fbf8');x.fillStyle=gw;}else{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a2a1a');g.addColorStop(.18,'#06170f');g.addColorStop(1,'#030d08');x.fillStyle=g;}x.fillRect(0,0,WW,h);
@@ -811,7 +811,9 @@ async function drawRows(rows){
    txtAt(x,r.hn,844,cy+1,20,{al:'right',max:130,c:WB?'#10241a':'#fff'});
    if(r.al){const [w,hh]=fit(r.al,32,32);x.drawImage(r.al,566-w/2,cy-hh/2,w,hh);}
    txtAt(x,r.an,544,cy+1,20,{al:'right',max:130,c:WB?'#10241a':'#fff'});
-   {
+   {const _L=rowLines(r);
+   if(_L&&_L.length>1){_L.forEach((l,i)=>tvLineX(x,l,414,cy+(i-(_L.length-1)/2)*22,15,'right',386));}
+   else{
    const _pairs=((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(l=>l&&(l.ch||l.co)).slice(0,2);
    {
     const _items=[];
@@ -835,7 +837,7 @@ async function drawRows(rows){
       else{x.save();x.font='700 '+_fs+'px '+_ff(it.t);x.textAlign='left';x.textBaseline='middle';x.direction='rtl';x.fillStyle=WB?'#1b4a33':'#d6f5e3';x.fillText(it.t,_x,cy+1);const w=x.measureText(it.t).width;x.restore();_x+=w+_gap;}
      });
     }
-   }}
+   }}}
    y+=rh;});
   y+=LG;
  });
