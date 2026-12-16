@@ -265,39 +265,4 @@ setInterval(function(){document.querySelectorAll('h2,h3,div,span').forEach(funct
 </script><script>
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.sc-match');if(b&&!b.classList.contains('sc-head')){history.pushState({md:1},'')}},true);
 addEventListener('popstate',function(){var b=document.querySelector('button.sc-back');if(b)b.click()});
-</script><script>
-(function(){
-var PUB='BEhK63g5Ql7xkFrDlDm7u_LL48UC--ZOmW59EPk9Pj32TopZOqZ9sm0aXQOirqZUxZ3Xo49kV0EBsu1ye5cnDCc';
-function b64(u){var p='='.repeat((4-u.length%4)%4);var b=atob((u+p).replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
-var b=document.createElement('button');
-b.id='ysm-bell';
-b.style.cssText='position:fixed;bottom:16px;left:16px;z-index:9999;background:#1b2230;color:#fff;border:1px solid #2e3a4d;border-radius:999px;padding:10px 16px;font-size:14px;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer';
-var ON='✅ إشعارات الأهلي والريال شغالة',OFF='🔔 فعّل إشعارات الأهلي والريال';
-function subscribed(){return localStorage.getItem('ysm-push')==='1';}
-function paint(t){b.textContent=t||((subscribed())?ON:OFF);}
-paint();
-b.onclick=async function(){
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)){paint('⚠️ المتصفح مش بيدعم الإشعارات');return;}
-  try{
-    var reg=await navigator.serviceWorker.register('/sw.js');
-    if(subscribed()){
-      var cur=await reg.pushManager.getSubscription();
-      if(cur){await fetch('/api/push-subscribe',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:cur.endpoint})});await cur.unsubscribe();}
-      localStorage.setItem('ysm-push','0');paint(OFF);return;
-    }
-    b.disabled=true;paint('⏳ ثانية...');
-    var perm=await Notification.requestPermission();
-    if(perm!=='granted'){paint('⚠️ الإشعارات متقفولة — فعّلها من إعدادات كروم');b.disabled=false;return;}
-    var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(PUB)});
-    var r=await fetch('/api/push-subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({subscription:sub.toJSON()})});
-    var j=await r.json();
-    if(j.ok){localStorage.setItem('ysm-push','1');paint(ON);}else paint('⚠️ حصلت مشكلة — جرب تاني');
-    b.disabled=false;
-  }catch(e){paint('⚠️ حصلت مشكلة — جرب تاني');b.disabled=false;}
-};
-document.body.appendChild(b);
-setInterval(function(){fetch('/api/push-tick?hb=1').catch(function(){});},60000);
-if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='ysm-push'){window.__lastPush=e.data.payload;}});}
-})();
-</script>
-</body></html>
+</script></body></html>
