@@ -1,0 +1,66 @@
+name: Poster second-channel rows
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch poster rows
+        run: |
+          python3 - <<'PY'
+          import sys, os
+
+          root = sys.argv[1] if len(sys.argv) > 1 else '.'
+
+          def rd(p):
+              return open(os.path.join(root, p), encoding='utf-8').read()
+
+          def wr(p, s):
+              open(os.path.join(root, p), 'w', encoding='utf-8').write(s)
+
+          def sub1(s, old, new, label):
+              n = s.count(old)
+              if n != 1:
+                  raise SystemExit('anchor count %d for %s' % (n, label))
+              return s.replace(old, new)
+
+          p = rd('poster/index.html')
+          if 'const _L=rowLines(r)' in p:
+              print('poster already patched, skipped')
+          else:
+              # 1) rows with more than one channel line get a taller row
+              p = sub1(p,
+                  "const RHr=r=>RH;const h=Math.max(WB?0:(D.style==='league'?0:1200),",
+                  "const RHr=r=>{const L=rowLines(r);return (L&&L.length>1)?RH+(L.length-1)*22:RH;};const h=Math.max(WB?0:(D.style==='league'?0:1200),",
+                  'RHr')
+              # 2) draw one line per channel when the fixture has a second channel
+              p = sub1(p,
+                  "   {\n   const _pairs=((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(l=>l&&(l.ch||l.co)).slice(0,2);",
+                  "   {const _L=rowLines(r);\n   if(_L&&_L.length>1){_L.forEach((l,i)=>tvLineX(x,l,414,cy+(i-(_L.length-1)/2)*22,15,'right',386));}\n   else{\n   const _pairs=((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(l=>l&&(l.ch||l.co)).slice(0,2);",
+                  'two-line branch')
+              p = sub1(p,
+                  "\n     });\n    }\n   }}\n   y+=rh;});",
+                  "\n     });\n    }\n   }}}\n   y+=rh;});",
+                  'close brace')
+              # 3) rows filled later by the auto-refresh keep their line list in sync
+              p = sub1(p,
+                  "if(m.ch&&!r.ch){r.ch=m.chAll||m.ch;r.src=m.src;ch=true;}",
+                  "if(m.ch&&!r.ch){r.ch=m.chAll||m.ch;r.src=m.src;r.lines=m.lines;ch=true;}",
+                  'auto-refresh lines')
+              p = sub1(p,
+                  "if(ch)drawDay();}\n}catch(e){}},150000);",
+                  "if(ch){D.rows.forEach(r=>{r.lk=(r.ch||'')+'|'+(r.co||'');});drawDay();}}\n}catch(e){}},150000);",
+                  'auto-refresh lk')
+              wr('poster/index.html', p)
+              print('poster/index.html patched')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "ysm-bot"
+          git config user.email "ysm-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Poster: draw a second channel line (more[]) under the first, like the list" || echo "nothing to commit"
+          git push origin HEAD:main
