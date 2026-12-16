@@ -27,40 +27,52 @@ jobs:
                   raise SystemExit('anchor count %d for %s' % (n, label))
               return s.replace(old, new)
 
+          START = "   {const _L=rowLines(r);"
+          END = "\n   }}}\n   y+=rh;});"
+
+          NEW = """   {
+             const _Ls=rowLines(r);
+             const _groups=(_Ls&&_Ls.length>1)?_Ls.map(function(l){return [l];}):[((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(function(l){return l&&(l.ch||l.co);}).slice(0,2)];
+             _groups.forEach(function(_pairs,_gi){
+             const _gy=cy+(_groups.length>1?((_gi-(_groups.length-1)/2)*22):0);
+             const _items=[];
+             _pairs.forEach(function(l){
+               const k=chLogoKey(l.ch||'');const im=k&&CHL[k]?CHL[k]:null;
+               const co=(l.co&&l.co.trim()&&l.co.trim()!=='-')?l.co.trim():'';
+               if(im)_items.push({im:im,k:k});
+               if(!im&&l.ch)_items.push({t:l.ch});
+               if(co)_items.push({t:'المعلق: '+co});
+             });
+             if(!_items.length)return;
+             const _h=15,_gap=6;
+             const _ff=function(t){return /^[\\x20-\\x7E]+$/.test(t)?'OS':'CA';};
+             const _measure=function(fs){return _items.reduce(function(a,it,i){if(it.im){return a+_h*it.im.width/it.im.height+(i?_gap:0);}x.save();x.font='700 '+fs+'px '+_ff(it.t);const w=x.measureText(it.t).width;x.restore();return a+w+(i?_gap:0);},0);};
+             let _fs=12;while(_fs>9&&_measure(_fs)>386)_fs-=1;
+             let _x=414-_measure(_fs);
+             _items.slice().reverse().forEach(function(it){
+               if(it.im){const w0=_h*it.im.width/it.im.height;if(WB&&/^(alkass|kass\\d|onsport_w|onsportmax)$/.test(it.k||'')){x.save();x.fillStyle='#0b2a1a';x.beginPath();x.roundRect(_x-3,_gy-_h/2-2.5,w0+6,_h+5,3);x.fill();x.restore();}x.drawImage(it.im,_x,_gy-_h/2,w0,_h);_x+=w0+_gap;}
+               else{x.save();x.font='700 '+_fs+'px '+_ff(it.t);x.textAlign='left';x.textBaseline='middle';x.direction='rtl';x.fillStyle=WB?'#1b4a33':'#d6f5e3';x.fillText(it.t,_x,_gy+1);const w=x.measureText(it.t).width;x.restore();_x+=w+_gap;}
+             });
+             });
+             }"""
+
           p = rd('poster/index.html')
-          if 'const _L=rowLines(r)' in p:
-              print('poster already patched, skipped')
+          if '_groups.forEach' in p:
+              print('poster already patched (v2), skipped')
           else:
-              # 1) rows with more than one channel line get a taller row
-              p = sub1(p,
-                  "const RHr=r=>RH;const h=Math.max(WB?0:(D.style==='league'?0:1200),",
-                  "const RHr=r=>{const L=rowLines(r);return (L&&L.length>1)?RH+(L.length-1)*22:RH;};const h=Math.max(WB?0:(D.style==='league'?0:1200),",
-                  'RHr')
-              # 2) draw one line per channel when the fixture has a second channel
-              p = sub1(p,
-                  "   {\n   const _pairs=((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(l=>l&&(l.ch||l.co)).slice(0,2);",
-                  "   {const _L=rowLines(r);\n   if(_L&&_L.length>1){_L.forEach((l,i)=>tvLineX(x,l,414,cy+(i-(_L.length-1)/2)*22,15,'right',386));}\n   else{\n   const _pairs=((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(l=>l&&(l.ch||l.co)).slice(0,2);",
-                  'two-line branch')
-              p = sub1(p,
-                  "\n     });\n    }\n   }}\n   y+=rh;});",
-                  "\n     });\n    }\n   }}}\n   y+=rh;});",
-                  'close brace')
-              # 3) rows filled later by the auto-refresh keep their line list in sync
-              p = sub1(p,
-                  "if(m.ch&&!r.ch){r.ch=m.chAll||m.ch;r.src=m.src;ch=true;}",
-                  "if(m.ch&&!r.ch){r.ch=m.chAll||m.ch;r.src=m.src;r.lines=m.lines;ch=true;}",
-                  'auto-refresh lines')
-              p = sub1(p,
-                  "if(ch)drawDay();}\n}catch(e){}},150000);",
-                  "if(ch){D.rows.forEach(r=>{r.lk=(r.ch||'')+'|'+(r.co||'');});drawDay();}}\n}catch(e){}},150000);",
-                  'auto-refresh lk')
+              i = p.find(START)
+              j = p.find(END, i)
+              if i < 0 or j < 0:
+                  raise SystemExit('block not found i=%d j=%d' % (i, j))
+              p = p[:i] + NEW + p[j:]
+              p = sub1(p, END, "\n   y+=rh;});", 'tail')
               wr('poster/index.html', p)
-              print('poster/index.html patched')
+              print('poster/index.html patched v2')
           PY
       - name: Commit and push
         run: |
           git config user.name "ysm-bot"
           git config user.email "ysm-bot@users.noreply.github.com"
           git add -A
-          git commit -m "Poster: draw a second channel line (more[]) under the first, like the list" || echo "nothing to commit"
+          git commit -m "Poster: second channel line drawn in the row style (white background)" || echo "nothing to commit"
           git push origin HEAD:main
