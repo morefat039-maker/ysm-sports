@@ -95,6 +95,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;t
 <script>
 const API='https://webws.365scores.com/web',P='appTypeId=5&langId=27&timezoneName=Africa/Cairo&userCountryId=21';
 const LO=[572,573,7685,552,624,627,7,9,11,13,17,20,25,35,649,57,73,78,623,568,8400,5582,8268,59];
+const LD=[4903557,4903560,4876356,4923831];
 const IMG='https://imagecache.365scores.com/image/upload';
 const tl=(id,v)=>`${IMG}/f_png,w_360,h_360,c_limit,q_auto:best/v${v||1}/Competitors/${id}`;
 const cl=(id,v)=>`${IMG}/f_png,w_300,h_300,c_limit,q_auto:best/v${v||1}/Competitions/${id}`;
@@ -160,7 +161,7 @@ const names=['امبارح','النهارده','بكرة','بعد بكرة'];
 [-1,0,1,2].forEach(o=>{const b=document.createElement('button');b.textContent=names[o+1];b.onclick=()=>{day=o;mark();show(o)};b.dataset.o=o;$('days').appendChild(b);});
 function mark(){[...$('days').children].forEach(b=>b.classList.toggle('on',+b.dataset.o===day));}
 const dayData={};
-async function getDay(o){if(dayData[o])return dayData[o];const d=new Date();d.setDate(d.getDate()+o);const j=await (await fetch(`${API}/games/allscores/?${P}&startDate=${dmy(d)}&endDate=${dmy(d)}&sports=1&showOdds=false`)).json();dayData[o]={comps:Object.fromEntries((j.competitions||[]).map(c=>[c.id,c])),games:(j.games||[]).filter(g=>LO.includes(g.competitionId))};try{await Promise.race([window.__YSM_SDP||0,new Promise(r=>setTimeout(r,5000))])}catch(e){};dayData[o].games.forEach(g=>{const v=ovTime(g.startTime,g.homeCompetitor.name,g.awayCompetitor.name,g.id);if(v)g.startTime=v;});return dayData[o];}
+async function getDay(o){if(dayData[o])return dayData[o];const d=new Date();d.setDate(d.getDate()+o);const j=await (await fetch(`${API}/games/allscores/?${P}&startDate=${dmy(d)}&endDate=${dmy(d)}&sports=1&showOdds=false`)).json();dayData[o]={comps:Object.fromEntries((j.competitions||[]).map(c=>[c.id,c])),games:(j.games||[]).filter(g=>LO.includes(g.competitionId)||LD.includes(g.id))};try{await Promise.race([window.__YSM_SDP||0,new Promise(r=>setTimeout(r,5000))])}catch(e){};dayData[o].games.forEach(g=>{const v=ovTime(g.startTime,g.homeCompetitor.name,g.awayCompetitor.name,g.id);if(v)g.startTime=v;});return dayData[o];}
 async function show(o){mark();$('list').textContent='جاري التحميل...';
  try{await getDay(o);}
  catch(e){$('list').textContent='مقدرتش أحمل الماتشات، جرب تاني.';return;}
