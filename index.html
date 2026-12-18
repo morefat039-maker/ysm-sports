@@ -89,7 +89,7 @@
             });
           }
           if(!all.length)return res;
-          j.overrides=all.map(function(x){return {home:x[0],away:x[1],ch:x[2],co:x[3],force:true};}).concat(j.overrides||[]);
+          j.overrides=(j.overrides||[]).concat(all.map(function(x){return {home:x[0],away:x[1],ch:x[2],co:x[3],force:true};}));
           return new Response(JSON.stringify(j),{status:200,headers:{'content-type':'application/json; charset=utf-8'}});
         }).catch(function(){return res;});
       });
