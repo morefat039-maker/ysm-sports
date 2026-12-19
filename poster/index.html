@@ -76,13 +76,13 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;t
 <label>المعلق</label><input type="text" id="co" placeholder="اكتب اسم المعلق">
 <p class="note">القناة والمعلق بيتجابوا من كووورة وفي الجول لو متاحين، واللي مش موجود بيفضل فاضي وتقدر تكتبه.</p>
 <div style="margin-top:6px;display:none" id="tmrow"><label>الساعة: اسحبها على البوستر واختار مكانها</label><div class="days" id="tdep"><button data-v="0" class="on">ورا اللوجوهات</button><button data-v="1">قدام اللوجوهات</button></div><label style="margin-top:8px">شكل الساعة</label><div class="days" id="tsty"><button data-v="0" class="on">أبيض</button><button data-v="1">ذهبي</button><button data-v="2">مفرّغ</button><button data-v="3">بظل</button></div></div>
-<div style="margin-top:10px"><label>تصميم البوستر</label><div class="days" id="lay"><button data-v="0" class="on">كلاسيك</button><button data-v="1">VS كبير</button><button data-v="2">عمودي</button><button data-v="3">شريط</button><button data-v="6">الوقت بطل</button><button data-v="8">أبيض وأسود</button><button data-v="9">صورتك</button><button data-v="10">نجمة الأبطال</button><button data-v="11">تصميم امبابي</button><button data-v="12">MATCHDAY</button></div></div>
+<div style="margin-top:10px"><label>تصميم البوستر</label><div class="days" id="lay"><button data-v="0" class="on">كلاسيك</button><button data-v="1">VS كبير</button><button data-v="2">عمودي</button><button data-v="3">شريط</button><button data-v="6">الوقت بطل</button><button data-v="8">أبيض وأسود</button><button data-v="9">صورتك</button><button data-v="10">نجمة الأبطال</button><button data-v="11">تصميم امبابي</button><button data-v="12">MATCHDAY</button><button data-v="13">خلفيتك</button></div></div>
 <div style="margin-top:10px"><label>شكل ولون "MATCH DAY"</label>
 <div class="days" id="tst"><button data-v="0" class="on">كلاسيك</button><button data-v="1">عريض</button><button data-v="2">مفرّغ</button><button data-v="3">غليظ مائل</button></div>
 <div id="tco" style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap"></div></div></div>
 <div class="card"><h2>٣. الصور</h2>
 <label>صور اللاعبين (ارفع أي عدد صور، والموقع هيقص كل لاعب لوحده)</label><input type="file" id="pf" accept="image/*">
-<div style="margin-top:6px"><label>شكل القص</label><div class="days" id="ctm"><button data-v="wide" class="on">واسع (شوية من حواليه)</button><button data-v="tight">ضيق (جسمه بس)</button></div></div>
+<div style="margin-top:6px"><label>شكل القص</label><div class="days" id="ctm"><button data-v="wide">واسع (شوية من حواليه)</button><button data-v="tight" class="on">ضيق (جسمه بس)</button></div></div>
 <div id="pls" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"></div>
 <div style="margin-top:6px"><label>مكان اللاعب المحدد</label><div class="days" id="plr"><button data-v="back" class="on">ورا الكتابة</button><button data-v="front">قدام الكتابة</button></div></div>
 <p class="note" id="pfs" style="margin:4px 0 0"></p>
@@ -269,7 +269,7 @@ function genBg(c,h,key){
  const im=bgImgs[key];if(im){const s=Math.max(W/im.width,h/im.height),w=im.width*s,hh=im.height*s;c.drawImage(im,(W-w)/2,(h-hh)/2,w,hh);c.fillStyle='rgba(0,0,0,.42)';c.fillRect(0,0,W,h);const cf=BGS.find(b=>b.k===key),tn=(cf&&cf.t)||[150,20,40];const g=c.createLinearGradient(0,h*.45,0,h);g.addColorStop(0,rgba(tn,0));g.addColorStop(1,rgba(tn,.5));c.fillStyle=g;c.fillRect(0,0,W,h);}
  else{genBg(c,h,'bluered');}
 }
-function bgFor(c,h){const _u=S.bgKey==='upload'&&S.bg,_b=S.bgKey==='bernabeu'&&bgImgs.bernabeu;if(_u||_b){const i=_u?S.bg:bgImgs.bernabeu;const l9=S.lay===9;const s=Math.max(W/i.width,h/i.height)*(l9?(S.bgs||1):1),w=i.width*s,hh=i.height*s;c.drawImage(i,(W-w)/2+(l9?(S.bgx||0):0),(h-hh)/2+(l9?(S.bgy||0):0),w,hh);if(S.lay!==11){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,0,W,h);}return;}genBg(c,h,S.bgKey);}
+function bgFor(c,h){const _u=S.bgKey==='upload'&&S.bg,_b=S.bgKey==='bernabeu'&&bgImgs.bernabeu;if(_u||_b){const i=_u?S.bg:bgImgs.bernabeu;const l9=S.lay===9;const s=Math.max(W/i.width,h/i.height)*(l9?(S.bgs||1):1),w=i.width*s,hh=i.height*s;c.drawImage(i,(W-w)/2+(l9?(S.bgx||0):0),(h-hh)/2+(l9?(S.bgy||0):0),w,hh);if(S.lay!==11&&S.lay!==13){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,0,W,h);}return;}genBg(c,h,S.bgKey);}
 function buildPicker(){const box=$('bgp');box.innerHTML='';
  BGS.forEach(b=>{const bt=document.createElement('button');bt.type='button';bt.className='bgt'+(S.bgKey===b.k?' on':'');bt.dataset.k=b.k;
   const cn=document.createElement('canvas');cn.width=108;cn.height=135;const x=cn.getContext('2d');
@@ -620,6 +620,12 @@ function bodyLay(){
   let ms=204;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='ltr';ctx.font=`italic 900 ${ms}px PF`;while(ctx.measureText('MATCHDAY').width>W*.95&&ms>60){ms-=2;ctx.font=`italic 900 ${ms}px PF`;}ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=22;ctx.shadowOffsetY=4;ctx.fillText('MATCHDAY',W/2,H*.722);ctx.restore();
   // green YSM mark, top right
   if(MARK&&MARK.complete&&MARK.naturalWidth){const lw=168,lh=lw*MARK.height/MARK.width;ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=16;ctx.drawImage(MARK,W-lw-38,40,lw,lh);ctx.restore();}
+ }else if(L===13){ // خلفيتك: خلفية المستخدم زي ما هي + اللاعب + الساعة شمال تحت + YSM يمين تحت
+  let tt='';
+  if(S.dtm){try{tt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Africa/Cairo'}).format(new Date(S.dtm));}catch(e){}}
+  if(!tt&&S.tm)tt=S.tm;
+  if(tt){ctx.save();ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.direction='ltr';ctx.font='900 86px OS';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=18;ctx.fillStyle='#fff';ctx.fillText(tt,52,H-58);ctx.restore();}
+  if(MARK&&MARK.complete&&MARK.naturalWidth){const lw=212,lh=lw*MARK.height/MARK.width;ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=16;ctx.drawImage(MARK,W-lw-40,H-lh-32,lw,lh);ctx.restore();}
  }else{ // كلاسيك
   const cy=500,cs=300;
   crest(S.hl,300,cy,cs);crest(S.al,780,cy,cs);
@@ -633,19 +639,19 @@ function bodyLay(){
 async function draw(){
  try{const _im=bgImgs['ysmlogo'];if(S.bgKey==='ysmlogo'&&_im&&_im.naturalWidth){if(cv.width!==_im.naturalWidth||cv.height!==_im.naturalHeight){cv.width=_im.naturalWidth;cv.height=_im.naturalHeight;}W=cv.width;H=cv.height;}else{if(cv.width!==1080||cv.height!==1350){cv.width=1080;cv.height=1350;}W=1080;H=1350;}}catch(e){}await CHLP;await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA'),document.fonts.load('200 88px OS'),document.fonts.load('700 225px OS'),document.fonts.load('600 40px OS'),document.fonts.load('700 40px OS'),document.fonts.load('500 20px OS')]);if(!ylogoImg)ylogoImg=await load($('ylogo').src);
  ctx.clearRect(0,0,W,H);bgFor(ctx,H);if(S.lay===11){const g1=ctx.createLinearGradient(0,0,0,H*.30);g1.addColorStop(0,'rgba(0,0,0,.45)');g1.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g1;ctx.fillRect(0,0,W,H*.30);const g2=ctx.createLinearGradient(0,H*.78,0,H);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g2;ctx.fillRect(0,H*.78,W,H*.22);}
- if(!(S.lay===10&&S.bgKey==='uclcrowd')){const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
+ if(!(S.lay===10&&S.bgKey==='uclcrowd')&&S.lay!==13){const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
  // players behind the text/crests
  S.players.forEach(p=>{if(p.back)drawP(p);});
- if(S.ll&&S.bgKey!=='ysmlogo'&&S.lay!==10&&S.lay!==11&&S.lay!==12){const [w,h]=fit(S.ll,200,130);ctx.drawImage(S.ll,W/2-w/2,36+(130-h)/2,w,h);}
+ if(S.ll&&S.bgKey!=='ysmlogo'&&S.lay!==10&&S.lay!==11&&S.lay!==12&&S.lay!==13){const [w,h]=fit(S.ll,200,130);ctx.drawImage(S.ll,W/2-w/2,36+(130-h)/2,w,h);}
  // title
- if(S.lay!==8&&S.lay!==9&&S.lay!==10&&S.lay!==11&&S.lay!==12&&S.bgKey!=='ysmlogo')titleAt(ctx,'MATCH DAY',W/2,262,150);
+ if(S.lay!==8&&S.lay!==9&&S.lay!==10&&S.lay!==11&&S.lay!==12&&S.lay!==13&&S.bgKey!=='ysmlogo')titleAt(ctx,'MATCH DAY',W/2,262,150);
  bodyLay();
  // players in front of the text
  S.players.forEach(p=>{if(!p.back)drawP(p);});
  // selection outline on top
  if(S.sel>=0&&S.players[S.sel]){const p=S.players[S.sel];const [w,h]=pDim(p);ctx.save();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.setLineDash([10,8]);ctx.lineWidth=3;ctx.strokeRect(p.x-w/2,p.y-h,w,h);ctx.restore();}
  // logo
- if(ylogoImg&&S.bgKey!=='ysmlogo'&&S.lay!==11&&S.lay!==12){const w=190,h=w*ylogoImg.height/ylogoImg.width;ctx.drawImage(ylogoImg,W/2-w/2,H-h-24,w,h);}
+ if(ylogoImg&&S.bgKey!=='ysmlogo'&&S.lay!==11&&S.lay!==12&&S.lay!==13){const w=190,h=w*ylogoImg.height/ylogoImg.width;ctx.drawImage(ylogoImg,W/2-w/2,H-h-24,w,h);}
 }
 let drag=null;
 function hitPlayer(mx,my){for(let i=S.players.length-1;i>=0;i--){const p=S.players[i];const [w,h]=pDim(p);if(mx>=p.x-w/2&&mx<=p.x+w/2&&my>=p.y-h&&my<=p.y)return i;}return -1;}
