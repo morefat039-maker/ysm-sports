@@ -200,7 +200,7 @@ $('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';co
    const inp=await new Promise((res,rej)=>t.toBlob(b=>b?res(b):rej(new Error('تجهيز الصورة فشل')),'image/jpeg',0.92));
    let blob,lastErr;
    for(let at=1;at<=3&&!blob;at++){try{
-    st.textContent=at===1?'جاري تجهيز أدوات القص (أول مرة بتنزّل ~18 ميجا، بعدها بتشتغل بسرعة)...':'جاري قص اللاعب...';
+    st.textContent=at===1?'جاري تجهيز أدوات القص (أول مرة بتنزّل ~5 ميجا، بعدها بتشتغل بسرعة)...':'جاري قص اللاعب...';
     const {cutout}=await import(location.origin+'/poster/bgr3/u2netp.mjs');
     blob=await cutout(inp);
    }catch(e1){lastErr=e1;if(at<3){st.textContent='التحميل اتقطع، بجرب تاني ('+at+'/3)...';await new Promise(r=>setTimeout(r,1500));}}}
