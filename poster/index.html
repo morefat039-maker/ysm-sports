@@ -1162,4 +1162,27 @@ $('dl2').onclick=()=>{$('cv2').toBlob(async b=>{const f=new File([b],'ysm-day-ma
  const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='ysm-day-matches.png';document.body.appendChild(a);a.click();a.remove();},'image/png');};
 
 buildPicker();draw();initLeagueSelects();show(0);
-</script></body></html>
+</script><script>
+(function(){
+ let started=false;
+ async function warm(){
+  if(started)return;started=true;
+  try{
+   const c=navigator.connection||{};
+   if(c.saveData)return;
+   if(/^(slow-)?2g$/.test(c.effectiveType||''))return;
+   const base=location.origin+'/poster/bgr/';
+   await import(base+'bgr.mjs');
+   const j=await (await fetch(base+'resources.json')).json();
+   const names=new Set();
+   for(const k in j){((j[k]||{}).chunks||[]).forEach(function(x){names.add(x.name);});}
+   const list=Array.from(names);
+   for(let i=0;i<list.length;i+=3){
+    await Promise.all(list.slice(i,i+3).map(function(n){return fetch(base+n).then(function(r){return r.arrayBuffer();}).catch(function(){});}));
+   }
+  }catch(e){}
+ }
+ document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('#rows'))warm();}catch(x){}},{once:true});
+})();
+</script>
+</body></html>
