@@ -22,6 +22,13 @@ http.createServer(async (req, res) => {
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   if (!fs.existsSync(f)) { res.statusCode = 404; return res.end('not found'); }
   res.setHeader('content-type', MIME[path.extname(f)] || 'application/octet-stream');
+  const rel = f.slice(ROOT.length).split(path.sep).join('/');
+  if (rel.startsWith('/poster/bgr/')) {
+    // content-hashed model/wasm files never change; .mjs is not hashed so keep it short-lived
+    res.setHeader('cache-control', path.extname(f) ? 'public, max-age=86400' : 'public, max-age=31536000, immutable');
+  } else if (rel.startsWith('/logo/') || rel.startsWith('/ch/') || rel.startsWith('/poster/bg/')) {
+    res.setHeader('cache-control', 'public, max-age=86400');
+  }
   if (/sw\.js$|\.html$/.test(f)) res.setHeader('cache-control', 'no-cache');
   fs.createReadStream(f).pipe(res);
 }).listen(PORT, () => console.log('ysm-sports on', PORT));
