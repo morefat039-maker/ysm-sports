@@ -200,7 +200,7 @@ $('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';co
    const {removeBackground}=await import(location.origin+'/poster/bgr/bgr.mjs');
    const inp=await new Promise((res,rej)=>t.toBlob(b=>b?res(b):rej(new Error('تجهيز الصورة فشل')),'image/jpeg',0.92));
    const cfg={publicPath:location.origin+'/poster/bgr/',model:'small',device:'cpu',progress:(k,a,b)=>{if(b&&a<b)st.textContent='جاري تجهيز أدوات القص... '+Math.round(a/b*100)+'%';else if(b)st.textContent='جاري قص اللاعب على الموبايل دلوقتي، استنى من ثواني لدقيقة...';}};
-   let blob;try{blob=await removeBackground(inp,cfg);}catch(e1){st.textContent='أول محاولة مكملتش، بجرب تاني...';blob=await removeBackground(inp,cfg);}
+   let blob,lastErr;for(let at=1;at<=3&&!blob;at++){try{blob=await removeBackground(inp,cfg);}catch(e1){lastErr=e1;if(at<3){st.textContent='التحميل اتقطع، بجرب تاني ('+at+'/3)...';await new Promise(r=>setTimeout(r,1500));}}}if(!blob)throw lastErr;
    if(S.cutm==='wide'){const out=await looseCut(t,blob);addPlayer(out);st.textContent='تم قص اللاعب. اسحبه على البوستر عشان تحركه.';draw();}
    else{const i2=new Image();i2.onload=()=>{addPlayer(cleanTight(i2));st.textContent='تم قص اللاعب. اسحبه على البوستر عشان تحركه.';draw();};i2.onerror=()=>{st.textContent='القص تم بس الصورة معرضتش. جرب تاني.';};i2.src=URL.createObjectURL(blob);}
   }catch(err){st.textContent='القص الأوتوماتيك مكملش ('+(err&&err.message||err)+'). جرب صورة تانية أو ارفع PNG مقصوصة.';}
