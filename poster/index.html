@@ -186,8 +186,8 @@ async function pick(g,c){selId=g.id;show(day);
 ['hn','an','tm','ch','co'].forEach(k=>$(k).oninput=e=>{S[k]=e.target.value;draw();});
 $('ps').oninput=e=>{if(S.sel<0||!S.players[S.sel])return;S.players[S.sel].s=e.target.value/100;draw();};
 $('bs').oninput=e=>{S.bgs=e.target.value/100;draw();};
-$('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';const st=$('pfs');st.textContent='جاري قراءة الصورة...';
- (async()=>{
+$('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';const st=$('pfs');st.textContent='جاري قراءة الصورة...';$('pf').disabled=true;
+ (async()=>{try{
   let bmp;try{bmp=await createImageBitmap(f);}catch(err){st.textContent='الصورة دي مش بتتقرا على الموبايل (غالباً بصيغة HEIC). لو آيفون: افتح الصورة واعملها Screenshot وجرّب الاسكرينشوت، أو ابعتها لنفسك على واتساب وحمّلها من هناك.';return;}
   const M=1600;let cw=bmp.width,ch=bmp.height;
   if(Math.max(cw,ch)>M){const s=M/Math.max(cw,ch);cw=Math.round(cw*s);ch=Math.round(ch*s);}
@@ -204,7 +204,7 @@ $('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';co
    if(S.cutm==='wide'){const out=await looseCut(t,blob);addPlayer(out);st.textContent='تم قص اللاعب. اسحبه على البوستر عشان تحركه.';draw();}
    else{const i2=new Image();i2.onload=()=>{addPlayer(cleanTight(i2));st.textContent='تم قص اللاعب. اسحبه على البوستر عشان تحركه.';draw();};i2.onerror=()=>{st.textContent='القص تم بس الصورة معرضتش. جرب تاني.';};i2.src=URL.createObjectURL(blob);}
   }catch(err){st.textContent='القص الأوتوماتيك مكملش ('+(err&&err.message||err)+'). جرب صورة تانية أو ارفع PNG مقصوصة.';}
- })();};
+ }finally{$('pf').disabled=false;}})();};
 $('bf').onchange=e=>{const f=e.target.files[0];if(!f){S.bg=null;if(S.bgKey==='upload'){S.bgKey='bluered';buildPicker();}redraw();return;}const i=new Image();i.onload=()=>{S.bg=i;S.bgKey='upload';[...$('bgp').children].forEach(e=>e.classList.remove('on'));redraw();};i.src=URL.createObjectURL(f);};
 
 // ---- backgrounds
