@@ -672,7 +672,11 @@ if(S.lay===6){const hit=(x,y,hw,hh)=>mx>=x-hw&&mx<=x+hw&&my>=y-hh&&my<=y+hh;let 
 const i=S.players.length?hitPlayer(mx,my):-1;if(i<0){if(S.lay===9&&S.bgKey==='upload'&&S.bg){cv.setPointerCapture(e.pointerId);drag={bg:1,x:e.clientX,y:e.clientY,bx:S.bgx||0,by:S.bgy||0,k};return;}if(S.sel>=0){S.sel=-1;renderPls();draw();}return;}S.sel=i;$('ps').value=Math.round(S.players[i].s*100);renderPls();cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,px:S.players[i].x,py:S.players[i].y,k,p:S.players[i]};draw();});
 cv.addEventListener('pointermove',e=>{if(dragT){const d=GDEF[dragT.o];S[d[2]]=Math.min(d[5],Math.max(d[4],dragT.tx+(e.clientX-dragT.x)*dragT.k));S[d[3]]=Math.min(d[7],Math.max(d[6],dragT.ty+(e.clientY-dragT.y)*dragT.k));draw();return;}if(!drag)return;if(drag.bg){S.bgx=drag.bx+(e.clientX-drag.x)*drag.k;S.bgy=drag.by+(e.clientY-drag.y)*drag.k;draw();return;}drag.p.x=drag.px+(e.clientX-drag.x)*drag.k;drag.p.y=drag.py+(e.clientY-drag.y)*drag.k;draw();});
 cv.addEventListener('pointerup',()=>{drag=null;dragT=null;});
-[...$('plr').children].forEach(b=>b.onclick=()=>{if(S.sel<0||!S.players[S.sel])return;S.players[S.sel].back=b.dataset.v==='back';renderPls();draw();});
+const setLayer=(v)=>{const back=(v==='back');if(!S.players.length)return;
+ if(S.sel>=0&&S.players[S.sel])S.players[S.sel].back=back;
+ else{S.players.forEach(p=>p.back=back);S.sel=S.players.length-1;}
+ renderPls();draw();};
+[...$('plr').children].forEach(b=>{const v=b.dataset.v;b.style.minHeight='46px';b.style.touchAction='manipulation';b.onclick=e=>{e.preventDefault();setLayer(v);};b.addEventListener('touchend',e=>{e.preventDefault();setLayer(v);},{passive:false});});
 renderPls();
 $('dl').onclick=()=>{cv.toBlob(async b=>{const f=new File([b],'ysm-match-poster.png',{type:'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}catch(e){if(e&&e.name==='AbortError')return;}
