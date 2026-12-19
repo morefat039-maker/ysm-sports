@@ -201,7 +201,7 @@ $('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';co
    let blob,lastErr;
    for(let at=1;at<=3&&!blob;at++){try{
     st.textContent=at===1?'جاري تجهيز أدوات القص (أول مرة بتنزّل ~18 ميجا، بعدها بتشتغل بسرعة)...':'جاري قص اللاعب...';
-    const {cutout}=await import(location.origin+'/poster/bgr2/modnet.mjs');
+    const {cutout}=await import(location.origin+'/poster/bgr3/u2netp.mjs');
     blob=await cutout(inp);
    }catch(e1){lastErr=e1;if(at<3){st.textContent='التحميل اتقطع، بجرب تاني ('+at+'/3)...';await new Promise(r=>setTimeout(r,1500));}}}
    if(!blob)throw lastErr;
@@ -1186,15 +1186,8 @@ buildPicker();draw();initLeagueSelects();show(0);
    const c=navigator.connection||{};
    if(c.saveData)return;
    if(/^(slow-)?2g$/.test(c.effectiveType||''))return;
-   const base=location.origin+'/poster/bgr/';
-   await import(base+'bgr.mjs');
-   const j=await (await fetch(base+'resources.json')).json();
-   const names=new Set();
-   for(const k in j){((j[k]||{}).chunks||[]).forEach(function(x){names.add(x.name);});}
-   const list=Array.from(names);
-   for(let i=0;i<list.length;i+=3){
-    await Promise.all(list.slice(i,i+3).map(function(n){return fetch(base+n).then(function(r){return r.arrayBuffer();}).catch(function(){});}));
-   }
+   const m=await import(location.origin+'/poster/bgr3/u2netp.mjs');
+   if(m&&m.warm)await m.warm();
   }catch(e){}
  }
  document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('.m,#rows,#list'))warm();}catch(x){}},{once:true});
