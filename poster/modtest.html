@@ -1,0 +1,23 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>modnet test</title>
+<body style="font-family:sans-serif;background:#111;color:#eee">
+<h3>MODNet cutout test</h3>
+<input id="f" type="file" accept="image/*"><div id="s"></div>
+<div id="out" style="background:#141a33;display:inline-block;margin-top:10px"></div>
+<script type="module">
+const f=document.getElementById('f'), s=document.getElementById('s'), out=document.getElementById('out');
+f.onchange=async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  s.textContent='loading model...';
+  const t0=performance.now();
+  try{
+    const {cutout}=await import('./bgr2/modnet.mjs');
+    s.textContent='running...';
+    const blob=await cutout(file);
+    const ms=Math.round(performance.now()-t0);
+    const img=new Image(); img.onload=()=>{out.innerHTML=''; out.appendChild(img);};
+    img.src=URL.createObjectURL(blob);
+    img.style.maxWidth='420px';
+    s.textContent='done in '+ms+' ms, '+Math.round(blob.size/1024)+' KB';
+  }catch(err){ s.textContent='FAILED: '+err.message; }
+};
+</script></body></html>
