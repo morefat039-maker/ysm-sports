@@ -50,6 +50,17 @@ const OVERRIDES = {
 };
 
 
+// Feeds print kickoff times as 12-hour clock with a م/ص marker; keep the afternoon/evening part.
+const t24 = s => {
+  const m = String(s || '').match(/(\d{1,2}):(\d\d)\s*(<i[^>]*>([^<]*)<\/i>|م|ص|pm|am|PM|AM)?/);
+  if (!m) return String(s || '').trim();
+  let hh = +m[1]; const mm = m[2]; const mer = (m[4] || m[3] || '').replace(/<[^>]+>/g, '').trim();
+  if (/^(م|pm|PM|Pm)$/.test(mer) && hh < 12) hh += 12;
+  else if (/^(ص|am|AM|Am)$/.test(mer) && hh === 12) hh = 0;
+  return String(hh).padStart(2, '0') + ':' + mm;
+};
+const mins = s => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(s || '').trim()); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const hm = v => { const t = ((v % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
 const nz = s => String(s || '').replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064A0-9a-zA-Z ]/g, ' ').split(' ').filter(w => w && !['نادي', 'فريق', 'اف', 'سي', 'اس', 'كلوب', 'ستاد'].includes(w)).map(w => w.replace(/^ال/, '')).join('');
 const simHit = (a, b) => { a = nz(a); b = nz(b); return !!a && !!b && (a === b || (a.length >= 4 && b.length >= 4 && (a.includes(b) || b.includes(a)))); };
 
@@ -72,7 +83,7 @@ async function kooora(date) {
         if (tds.length !== 4) continue;
         const teams = tds[0].split(' - ').map(s => s.trim());
         if (teams.length !== 2 || !teams[0] || !teams[1]) continue;
-        rows.push({ league, home: teams[0], away: teams[1], time: tds[1], ch: tds[2], co: tds[3] });
+        rows.push({ league, home: teams[0], away: teams[1], time: t24(tds[1]), ch: tds[2], co: tds[3] });
       }
     }
     break;
@@ -119,7 +130,7 @@ async function yalla(date, covered) {
     const hn = dec((attrs.match(/home_name="([^"]*)"/) || [])[1]);
     const an = dec((attrs.match(/away_name="([^"]*)"/) || [])[1]);
     if (!hn || !an) continue;
-    const t = (m[4].match(/match-date">(\d\d:\d\d)/) || [])[1] || '';
+    const t = t24((m[4].match(/match-date">([\s\S]{0,80}?)<\/b>/) || [])[1] || '');
     matches.push({ id, slug: m[2], home: hn, away: an, time: t });
   }
   const todo = matches.filter(x => !covered(x.home, x.away)).slice(0, 40);
@@ -168,6 +179,21 @@ module.exports = async (req, res) => {
   if (f.status === 'fulfilled') out.filgoal = f.value.rows; else out.errors.push('filgoal: ' + f.reason);
   const covered = (hn, an) => [...out.kooora, ...out.filgoal].some(r => r.ch && ((simHit(r.home, hn) && simHit(r.away, an)) || (simHit(r.home, an) && simHit(r.away, hn))));
   try { const y = await yalla(date, covered); out.ysscores = y.rows; out.ysUrl = y.url; } catch (e) { out.errors.push('ysscores: ' + e); }
+  // Yalla Shoot's clock runs an hour behind Cairo; take the offset from Filgoal's kickoffs when the
+  // same match is listed in both, so it follows Cairo's DST instead of a fixed number.
+  try {
+    const diffs = {};
+    for (const r of out.ysscores) {
+      const a = mins(r.time); if (a == null) continue;
+      const f2 = out.filgoal.find(x => (simHit(x.home, r.home) && simHit(x.away, r.away)) || (simHit(x.home, r.away) && simHit(x.away, r.home)));
+      const b = f2 && mins(f2.time); if (b == null) continue;
+      let d = b - a; while (d < -720) d += 1440; while (d > 720) d -= 1440;
+      diffs[d] = (diffs[d] || 0) + 1;
+    }
+    const top = Object.keys(diffs).sort((x, y) => diffs[y] - diffs[x])[0];
+    const off = top == null ? 60 : +top;
+    out.ysscores = out.ysscores.map(r => { const a = mins(r.time); return a == null ? r : Object.assign({}, r, { time: hm(a + off) }); });
+  } catch (e) { out.errors.push('ystime: ' + e); }
   let dyn = [];
   try { const { kvGet } = require('./_push.js'); const it = (await kvGet('tvover')) || {}; dyn = it[date] || []; } catch (e) { out.errors.push('tvover: ' + e); }
   const mergedOv = [...(OVERRIDES[date] || [])];
