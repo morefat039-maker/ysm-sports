@@ -1057,6 +1057,7 @@ async function genWeek(){
       hi:g.homeCompetitor.id,ai:g.awayCompetitor.id,hv:g.homeCompetitor.imageVersion,av:g.awayCompetitor.imageVersion,
       iso:g.startTime,ch:ch,co:co};});
    d.rows=d.rows.filter(r=>!/beIN\s*sports?\s*hd\s*\d*\s*tr\b/i.test(String(r.ch||'').trim()));
+   if(tv&&tv.manual&&tv.manual.length)tv.manual.forEach((q,ix)=>{if(d.rows.some(r=>(r.hn===q.home&&r.an===q.away)||(r.hn===q.away&&r.an===q.home)))return;const m2=tvMatch(tv,q.home,q.away)||{};d.rows.push({id:'m'+d.o+'_'+ix,cid:'m:'+q.league,cn:q.league,cv:0,hn:q.home,an:q.away,hi:0,ai:0,hv:0,av:0,iso:q.time,ch:m2.chAll||m2.ch||'',co:m2.co||''});});
   });
   const all=[];days.forEach(d=>{if(d.rows&&d.rows.length)all.push.apply(all,d.rows);});
   if(!all.length){$('rows').innerHTML='<p class="note">مفيش ماتشات في الأيام دي.</p>';mk.textContent='جهّز بوستر اليوم';return;}
