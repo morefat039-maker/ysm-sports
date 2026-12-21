@@ -78,7 +78,6 @@ module.exports = async (req, res) => {
     // first. Capped so one run cannot hammer 365Scores; the rest stay "unknown" and are kept.
     const undated = [];
     for (const k of Object.keys(map)) {
-      if (k === '__debug') continue;
       const id = String(k).split(':')[0];
       if (gameDate.has(id)) continue;
       const added = Date.parse((map[k] && map[k].added) || '');
@@ -98,7 +97,6 @@ module.exports = async (req, res) => {
     const lowDay = windowDays[0];
     const highDay = windowDays[windowDays.length - 1];
     for (const k of Object.keys(map)) {
-      if (k === '__debug') continue;
       const id = String(k).split(':')[0];
       const day = gameDate.get(id);
       let verdict;
@@ -110,7 +108,6 @@ module.exports = async (req, res) => {
     out.lookups = lookups;
     out.knownDates = gameDate.size;
     out.window = [lowDay, highDay];
-    map.__debug = { at: new Date().toISOString(), window: out.window, knownDates: out.knownDates, lookups: lookups, kept: out.kept.length, dropped: out.dropped.length, unknown: out.unknown.length, sample: out.sample, errors: out.errors.slice(0, 4) };
     // Never write when nothing could be dated: an outage must not empty the store.
     const hasLookup = gameDate.size > 0;
     const games = Array.from(windowGames.values()).filter(g => {
