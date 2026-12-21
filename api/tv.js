@@ -141,6 +141,9 @@ async function yalla(date, covered) {
       clearTimeout(to);
       if (!r.ok) return;
       const h = await r.text();
+      // Saudi First Division (دوري الدرجة الأولى) is not carried on the site; drop its fixtures at the source.
+      const cm = h.match(/\/championship\/(\d+)\/([^"?]*)/);
+      if (cm && (cm[1] === '89554' || /first-division/i.test(cm[2] || ''))) return;
       const i = h.indexOf('channel_popup">');
       if (i < 0) return;
       const seg = h.slice(i + 15, i + 1500);
