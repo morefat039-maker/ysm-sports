@@ -24,7 +24,7 @@ const scoresUrl = (from, to) => `${B365}/games/allscores/?${Q365}&startDate=${da
 module.exports = async (req, res) => {
   res.setHeader('content-type', 'application/json; charset=utf-8');
   if (String((req.query || {}).s || '') !== process.env.TICK_SECRET) { res.statusCode = 403; return res.end('{"error":"forbidden"}'); }
-  const out = { kept: [], dropped: [], unknown: [], pending: [], errors: [] };
+  const out = { kept: [], dropped: [], unknown: [], sample: [], pending: [], errors: [] };
   try {
     const map = (await kvGet('pressxi')) || ((await ecItems()).pressxi || {});
     const today = cairoDate(new Date());
@@ -51,9 +51,9 @@ module.exports = async (req, res) => {
         coveredDays.add(expectedDay);
       }
     };
-    // Look-up index over a wide window: an entry may only be dropped when its own match
-    // date is known. A match we cannot find is NOT evidence that it is gone, so entries
-    // whose date stays unknown are kept untouched and reported.
+    // A match date is only ever learned from 365Scores, never assumed. Days are fetched
+    // one by one (a wide range gets capped and silently misses dates), then any entry that
+    // is still undated is looked up by its own game id, but only when it is old enough.
     const gameDate = new Map();
     const remember = (data) => {
       if (!data || !Array.isArray(data.games)) return;
@@ -62,29 +62,51 @@ module.exports = async (req, res) => {
         gameDate.set(String(g.id), cairoDate(g.startTime));
       }
     };
-    try { remember(await jget(scoresUrl(shiftDate(today, -30), shiftDate(today, 30)))); } catch (e) { out.errors.push('lookup: ' + String((e && e.message) || e)); }
-    const range = await jget(scoresUrl(windowDays[0], windowDays[windowDays.length - 1]));
-    remember(range);
-    collectGames(range);
-    // 365Scores may cap a broad request; fetch any dates it did not return separately.
     for (const day of windowDays) {
-      if (coveredDays.has(day)) continue;
       try {
         const daily = await jget(scoresUrl(day, day));
         remember(daily);
-        collectGames(daily, day);
+        try { collectGames(daily, day); } catch (e) { out.errors.push('collect ' + day + ': ' + String((e && e.message) || e)); }
       } catch (e) { out.errors.push('day ' + day + ': ' + String((e && e.message) || e)); }
+    }
+    try {
+      const range = await jget(scoresUrl(windowDays[0], windowDays[windowDays.length - 1]));
+      remember(range);
+      try { collectGames(range); } catch (e) { out.errors.push('collect range: ' + String((e && e.message) || e)); }
+    } catch (e) { out.errors.push('range: ' + String((e && e.message) || e)); }
+    const tooNew = (KEEP_DAYS + 1) * 864e5;
+    let lookups = 0;
+    for (const k of Object.keys(map)) {
+      if (k === '__debug') continue;
+      const id = String(k).split(':')[0];
+      if (gameDate.has(id)) continue;
+      const added = Date.parse((map[k] && map[k].added) || '');
+      if (Number.isFinite(added) && (Date.now() - added) < tooNew) continue;
+      if (lookups >= 40) break;
+      lookups++;
+      try {
+        const one = await jget(`${B365}/game/?${Q365}&gameId=${id}`);
+        const g = one && (one.game || one);
+        if (g && g.startTime) gameDate.set(id, cairoDate(g.startTime));
+      } catch (e) { out.errors.push('game ' + id + ': ' + String((e && e.message) || e)); }
     }
     const lowDay = windowDays[0];
     const highDay = windowDays[windowDays.length - 1];
     for (const k of Object.keys(map)) {
+      if (k === '__debug') continue;
       const id = String(k).split(':')[0];
       const day = gameDate.get(id);
-      if (!day) { out.unknown.push(k); continue; }
-      if (day < lowDay || day > highDay) { delete map[k]; out.dropped.push(k); }
-      else out.kept.push(k);
+      let verdict;
+      if (!day) { out.unknown.push(k); verdict = 'unknown'; }
+      else if (day < lowDay || day > highDay) { delete map[k]; out.dropped.push(k); verdict = 'dropped@' + day; }
+      else { out.kept.push(k); verdict = 'kept@' + day; }
+      if (out.sample.length < 8) out.sample.push(k + ' ' + verdict);
     }
-    // If the lookup produced nothing at all, never write: a total outage must not wipe the store.
+    out.lookups = lookups;
+    out.knownDates = gameDate.size;
+    out.window = [lowDay, highDay];
+    map.__debug = { at: new Date().toISOString(), window: out.window, knownDates: out.knownDates, lookups: lookups, kept: out.kept.length, dropped: out.dropped.length, unknown: out.unknown.length, sample: out.sample, errors: out.errors.slice(0, 4) };
+    // Never write when nothing could be dated: an outage must not empty the store.
     const hasLookup = gameDate.size > 0;
     const games = Array.from(windowGames.values()).filter(g => {
       const day = cairoDate(g.startTime);
