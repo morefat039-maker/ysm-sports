@@ -24,7 +24,7 @@ const scoresUrl = (from, to) => `${B365}/games/allscores/?${Q365}&startDate=${da
 module.exports = async (req, res) => {
   res.setHeader('content-type', 'application/json; charset=utf-8');
   if (String((req.query || {}).s || '') !== process.env.TICK_SECRET) { res.statusCode = 403; return res.end('{"error":"forbidden"}'); }
-  const out = { kept: [], dropped: [], pending: [], errors: [] };
+  const out = { kept: [], dropped: [], unknown: [], pending: [], errors: [] };
   try {
     const map = (await kvGet('pressxi')) || ((await ecItems()).pressxi || {});
     const today = cairoDate(new Date());
@@ -51,19 +51,41 @@ module.exports = async (req, res) => {
         coveredDays.add(expectedDay);
       }
     };
+    // Look-up index over a wide window: an entry may only be dropped when its own match
+    // date is known. A match we cannot find is NOT evidence that it is gone, so entries
+    // whose date stays unknown are kept untouched and reported.
+    const gameDate = new Map();
+    const remember = (data) => {
+      if (!data || !Array.isArray(data.games)) return;
+      for (const g of data.games) {
+        if (!g || g.id == null || !g.startTime || Number.isNaN(Date.parse(g.startTime))) continue;
+        gameDate.set(String(g.id), cairoDate(g.startTime));
+      }
+    };
+    try { remember(await jget(scoresUrl(shiftDate(today, -30), shiftDate(today, 30)))); } catch (e) { out.errors.push('lookup: ' + String((e && e.message) || e)); }
     const range = await jget(scoresUrl(windowDays[0], windowDays[windowDays.length - 1]));
+    remember(range);
     collectGames(range);
     // 365Scores may cap a broad request; fetch any dates it did not return separately.
     for (const day of windowDays) {
       if (coveredDays.has(day)) continue;
-      const daily = await jget(scoresUrl(day, day));
-      collectGames(daily, day);
+      try {
+        const daily = await jget(scoresUrl(day, day));
+        remember(daily);
+        collectGames(daily, day);
+      } catch (e) { out.errors.push('day ' + day + ': ' + String((e && e.message) || e)); }
     }
-    if (!windowGames.size) throw new Error('No 365Scores matches returned for press-XI retention window');
+    const lowDay = windowDays[0];
+    const highDay = windowDays[windowDays.length - 1];
     for (const k of Object.keys(map)) {
-      if (windowGames.has(String(k).split(':')[0])) out.kept.push(k);
-      else { delete map[k]; out.dropped.push(k); }
+      const id = String(k).split(':')[0];
+      const day = gameDate.get(id);
+      if (!day) { out.unknown.push(k); continue; }
+      if (day < lowDay || day > highDay) { delete map[k]; out.dropped.push(k); }
+      else out.kept.push(k);
     }
+    // If the lookup produced nothing at all, never write: a total outage must not wipe the store.
+    const hasLookup = gameDate.size > 0;
     const games = Array.from(windowGames.values()).filter(g => {
       const day = cairoDate(g.startTime);
       return day === today || day === tmr;
@@ -80,7 +102,8 @@ module.exports = async (req, res) => {
       if (!need.length) continue;
       out.pending.push({ id: g.id, home: g.homeCompetitor && g.homeCompetitor.name, away: g.awayCompetitor && g.awayCompetitor.name, start: g.startTime, sides: need });
     }
-    await kvSet('pressxi', map);
+    if (hasLookup || !Object.keys(map).length) await kvSet('pressxi', map);
+    else out.skippedWrite = true;
   } catch (e) { out.errors.push(String((e && e.message) || e)); }
   res.end(JSON.stringify(out));
 };
