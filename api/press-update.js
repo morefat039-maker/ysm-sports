@@ -74,21 +74,26 @@ module.exports = async (req, res) => {
       remember(range);
       try { collectGames(range); } catch (e) { out.errors.push('collect range: ' + String((e && e.message) || e)); }
     } catch (e) { out.errors.push('range: ' + String((e && e.message) || e)); }
-    const tooNew = (KEEP_DAYS + 1) * 864e5;
-    let lookups = 0;
+    // Every entry the day fetches could not date gets looked up by its own game id, oldest
+    // first. Capped so one run cannot hammer 365Scores; the rest stay "unknown" and are kept.
+    const undated = [];
     for (const k of Object.keys(map)) {
       if (k === '__debug') continue;
       const id = String(k).split(':')[0];
       if (gameDate.has(id)) continue;
       const added = Date.parse((map[k] && map[k].added) || '');
-      if (Number.isFinite(added) && (Date.now() - added) < tooNew) continue;
-      if (lookups >= 40) break;
+      undated.push({ k: k, id: id, added: Number.isFinite(added) ? added : 0 });
+    }
+    undated.sort((a, b) => a.added - b.added);
+    let lookups = 0;
+    for (const item of undated) {
+      if (lookups >= 60) break;
       lookups++;
       try {
-        const one = await jget(`${B365}/game/?${Q365}&gameId=${id}`);
+        const one = await jget(`${B365}/game/?${Q365}&gameId=${item.id}`);
         const g = one && (one.game || one);
-        if (g && g.startTime) gameDate.set(id, cairoDate(g.startTime));
-      } catch (e) { out.errors.push('game ' + id + ': ' + String((e && e.message) || e)); }
+        if (g && g.startTime) gameDate.set(item.id, cairoDate(g.startTime));
+      } catch (e) { out.errors.push('game ' + item.id + ': ' + String((e && e.message) || e)); }
     }
     const lowDay = windowDays[0];
     const highDay = windowDays[windowDays.length - 1];
