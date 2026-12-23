@@ -1093,7 +1093,7 @@ function chMark(s){s=String(s||'').trim();if(!s)return null;
 function drawWeek(days,from,to){
  const W2=1080,HEAD=190,DH=30,RH=58,GAP=12,FOOT=124;
  const LB=26,LGAP=9;
- const daysG=days.map(d=>{const gs=[],m={};d.rows.forEach(r=>{const k=r.cid;if(!m[k]){m[k]={cn:r.cn||'',ll:r.ll,rows:[]};gs.push(m[k]);}m[k].rows.push(r);});return {d:d,groups:gs};});
+ const daysG=days.map(d=>{const gs=[],m={};d.rows.forEach(r=>{const k=r.cid;if(!m[k]){m[k]={cn:r.cn||'',ll:r.ll,rows:[]};gs.push(m[k]);}m[k].rows.push(r);});const __ism=g=>String((g.rows&&g.rows[0]&&g.rows[0].cid)||'').indexOf('m:')===0;gs.sort((a,b)=>(__ism(a)?1:0)-(__ism(b)?1:0));return {d:d,groups:gs};});
  const blocks=daysG.map(g=>({g:g,h:DH+g.groups.reduce((a,z)=>a+LB+z.rows.length*RH+LGAP,0)-LGAP}));
  const H2=HEAD+blocks.reduce((a,b)=>a+b.h+GAP,0)+FOOT;
  const sc=Math.min(2,Math.sqrt(14e6/(W2*H2)));
