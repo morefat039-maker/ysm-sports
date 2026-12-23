@@ -994,7 +994,7 @@ function pillRow(x,T,r,y){const cy=y+40,ph=66;
 const OVRP=fetch('overrides.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{window.__OVR=j||null;});
 async function drawDay(){W=1080;H=1350;
  await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA')]);try{await CHLP;await CHXP;}catch(e){}if(!ylogoImg)ylogoImg=await load($('ylogo').src);
- const rows=D.rows.filter(r=>r.on).map(r=>(r.hm||r.am)?{...r,hn:r.hm?__DASH:r.hn,hl:r.hm?null:r.hl,an:r.am?__DASH:r.an,al:r.am?null:r.al}:r);if(!rows.length){const c2=$('cv2');c2.width=W;c2.height=300;const x=c2.getContext('2d');bgFor(x,300);x.fillStyle='#fff';x.font='700 40px CA';x.textAlign='center';x.direction='rtl';x.fillText('مفيش ماتشات متحددة',W/2,150);return;}
+ const rows=D.rows.filter(r=>r.on).map(r=>(r.hm||r.am)?{...r,hn:r.hm?__DASH:r.hn,hl:r.hm?null:r.hl,an:r.am?__DASH:r.an,al:r.am?null:r.al}:r);const __ismd=r=>String(r.cid||'').indexOf('m:')===0;rows.sort((a,b)=>(__ismd(a)?1:0)-(__ismd(b)?1:0));if(!rows.length){const c2=$('cv2');c2.width=W;c2.height=300;const x=c2.getContext('2d');bgFor(x,300);x.fillStyle='#fff';x.font='700 40px CA';x.textAlign='center';x.direction='rtl';x.fillText('مفيش ماتشات متحددة',W/2,150);return;}
  if(D.style==='ysm'){await drawYsm(rows);return;}if(D.style==='rowsnl'){window.NOLOGO=true;try{await drawRowsPlain(rows);}finally{window.NOLOGO=false;}return;}if(D.style==='rows'||D.style==='league'){window.WROWS=true;try{await drawRows(rows);}finally{window.WROWS=false;}return;}if(D.style==='card'){await drawCardOld(rows);return;}
  const pill=D.style==='pill';window.__dayMark=!pill;const HEAD=pill?218:330,LG=pill?80:110,RW=pill?84:150,FOOT=pill?120:140;
  const lgs=[...new Set(rows.map(r=>r.cid))];
