@@ -1,0 +1,31 @@
+name: Revert poster logo size
+on:
+  push:
+    paths:
+      - .github/workflows/revert-size.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the deployed sizes back
+        run: |
+          python3 - <<'PY'
+          p='poster/index.html'
+          s=open(p,encoding='utf-8').read()
+          old="const _hh=(it.k==='entv')?34:((it.k==='arryadia'||it.k==='dazn')?24:_h);"
+          new="const _hh=(it.k==='entv')?26:((it.k==='arryadia'||it.k==='dazn')?18:_h);"
+          if old not in s:
+              print('already at deployed size')
+          else:
+              s=s.replace(old,new)
+              open(p,'w',encoding='utf-8').write(s)
+              print('reverted')
+          PY
+          git config user.name "Instinct Agent"
+          git config user.email "agent@instinct.local"
+          git add poster/index.html
+          git diff --staged --quiet || git commit -m "poster: back to the deployed logo sizes pending his yes"
+          git push
