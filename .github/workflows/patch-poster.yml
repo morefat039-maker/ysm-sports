@@ -1,0 +1,43 @@
+name: Poster channel logos
+on:
+  push:
+    paths:
+      - .github/workflows/patch-poster.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch poster channel logos
+        run: |
+          python3 - <<'PY'
+          p='poster/index.html'
+          s=open(p,encoding='utf-8').read()
+          changed=False
+          a1='const CHL={};const USE_CHL=true;const CHD={'
+          n1='const CHL={};const USE_CHL=true;const CHD={"arryadia":"/ch/arryadia.png","entv":"/ch/entv.png","dazn":"/ch/dazn.png",'
+          if 'arryadia' not in s:
+              if s.count(a1)!=1: raise SystemExit('CHD anchor count %d'%s.count(a1))
+              s=s.replace(a1,n1); changed=True
+          a2="if(/شاشا|shasha/i.test(s))return 'shasha';"
+          n2=("if(/شاشا|shasha/i.test(s))return 'shasha';"
+              "if(/الرياضية المغربية|arryadia/i.test(s))return 'arryadia';"
+              "if(/الأرضية الجزائرية|الجزائرية|entv/i.test(s))return 'entv';"
+              "if(/dazn/i.test(s))return 'dazn';")
+          if s.count(a2)==1:
+              s=s.replace(a2,n2); changed=True
+          else:
+              print('key anchor count', s.count(a2))
+          if changed:
+              open(p,'w',encoding='utf-8').write(s)
+              print('patched')
+          else:
+              print('nothing to do')
+          PY
+          git config user.name "Instinct Agent"
+          git config user.email "agent@instinct.local"
+          git add poster/index.html
+          git diff --staged --quiet || git commit -m "poster: Arryadia + ENTV channel logos"
+          git push
