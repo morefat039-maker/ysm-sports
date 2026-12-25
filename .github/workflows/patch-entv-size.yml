@@ -1,0 +1,33 @@
+name: Poster ENTV size
+on:
+  push:
+    paths:
+      - .github/workflows/patch-entv-size.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Give the ENTV emblem its own height
+        run: |
+          python3 - <<'PY'
+          p='poster/index.html'
+          s=open(p,encoding='utf-8').read()
+          old="const _hh=(/^(arryadia|entv|dazn)$/.test(it.k||''))?18:_h;"
+          new="const _hh=(it.k==='entv')?26:((it.k==='arryadia'||it.k==='dazn')?18:_h);"
+          if "it.k==='entv'" in s:
+              print('already patched')
+          else:
+              n=s.count(old)
+              if n!=1: raise SystemExit('anchor count %d'%n)
+              s=s.replace(old,new)
+              open(p,'w',encoding='utf-8').write(s)
+              print('patched')
+          PY
+          git config user.name "Instinct Agent"
+          git config user.email "agent@instinct.local"
+          git add poster/index.html
+          git diff --staged --quiet || git commit -m "poster: ENTV emblem drawn larger to match the other two"
+          git push
