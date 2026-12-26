@@ -205,19 +205,19 @@ $('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';co
   const t=document.createElement('canvas');t.width=cw;t.height=ch;const tc=t.getContext('2d');tc.drawImage(bmp2,0,0,cw,ch);
   let tr=0,d;try{const dd=tc.getImageData(0,0,Math.min(64,cw),Math.min(64,ch)).data;d=dd;for(let p=3;p<dd.length;p+=4)if(dd[p]<250)tr++;}catch(err){st.textContent='حصلت مشكلة في قراءة الصورة. جرب صورة تانية.';return;}
   if(tr/(d.length/4)>0.01){const i=new Image();i.onload=()=>{addPlayer(prepPlayer(i));st.textContent='';draw();};i.onerror=()=>{st.textContent='الصورة دي مش بتتقرا. جرب صورة تانية.';};i.src=URL.createObjectURL(f);return;}
-  st.textContent='جاري تجهيز أدوات القص (أول مرة بتنزّل ~50 ميجا، بعدها بتشتغل بسرعة)...';
+  st.textContent='جاري تجهيز أدوات القص (أول مرة بتنزّل ~10 ميجا، بعدها بتشتغل بسرعة)...';
   try{
    const inp=await new Promise((res,rej)=>t.toBlob(b=>b?res(b):rej(new Error('تجهيز الصورة فشل')),'image/jpeg',0.92));
    let blob,lastErr;
    for(let at=1;at<=3&&!blob;at++){try{
-    st.textContent=at===1?'جاري تجهيز أدوات القص (أول مرة بتنزّل ~5 ميجا، بعدها بتشتغل بسرعة)...':'جاري قص اللاعب...';
-    const {cutout}=await import(location.origin+'/poster/bgr3/u2netp.mjs');
+    st.textContent=at===1?'جاري تجهيز أدوات القص (أول مرة بتنزّل ~10 ميجا، بعدها بتشتغل بسرعة)...':'جاري قص اللاعب...';
+    const {cutout}=await import(location.origin+'/poster/bgr3/u2netp.mjs?v=2');
     blob=await cutout(inp);
    }catch(e1){lastErr=e1;if(at<3){st.textContent='التحميل اتقطع، بجرب تاني ('+at+'/3)...';await new Promise(r=>setTimeout(r,1500));}}}
    if(!blob)throw lastErr;
    if(S.cutm==='wide'){const out=await looseCut(t,blob);addPlayer(out);st.textContent='تم قص اللاعب. اسحبه على البوستر عشان تحركه.';draw();}
    else{const i2=new Image();i2.onload=()=>{addPlayer(cleanTight(i2));st.textContent='تم قص اللاعب. اسحبه على البوستر عشان تحركه.';draw();};i2.onerror=()=>{st.textContent='القص تم بس الصورة معرضتش. جرب تاني.';};i2.src=URL.createObjectURL(blob);}
-  }catch(err){st.textContent='القص الأوتوماتيك مكملش ('+(err&&err.message||err)+'). جرب صورة تانية أو ارفع PNG مقصوصة.';}
+  }catch(err){try{const i3=new Image();i3.onload=()=>{try{addPlayer(prepPlayer(i3));draw();}catch(e4){}st.textContent='القص الأوتوماتيك مشتغلش على الصورة دي، فحطيناها زي ما هي. لو عايز قص نضيف ارفع صورة PNG مقصوصة.';};i3.onerror=()=>{st.textContent='القص الأوتوماتيك مشتغلش على الصورة دي. جرّب صورة تانية أو ارفع PNG مقصوصة.';};i3.src=URL.createObjectURL(f);}catch(e3){st.textContent='القص الأوتوماتيك مشتغلش على الصورة دي. جرّب صورة تانية أو ارفع PNG مقصوصة.';}}
  }finally{$('pf').disabled=false;}})();};
 $('bf').onchange=e=>{const f=e.target.files[0];if(!f){S.bg=null;if(S.bgKey==='upload'){S.bgKey='bluered';buildPicker();}redraw();return;}const i=new Image();i.onload=()=>{S.bg=i;S.bgKey='upload';[...$('bgp').children].forEach(e=>e.classList.remove('on'));redraw();};i.src=URL.createObjectURL(f);};
 
@@ -1223,7 +1223,7 @@ buildPicker();draw();initLeagueSelects();show(0);
    const c=navigator.connection||{};
    if(c.saveData)return;
    if(/^(slow-)?2g$/.test(c.effectiveType||''))return;
-   const m=await import(location.origin+'/poster/bgr3/u2netp.mjs');
+   const m=await import(location.origin+'/poster/bgr3/u2netp.mjs?v=2');
    if(m&&m.warm)await m.warm();
   }catch(e){}
  }
