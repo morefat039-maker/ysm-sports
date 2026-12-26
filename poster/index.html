@@ -1010,7 +1010,7 @@ function pillRow(x,T,r,y){const cy=y+40,ph=66;
  const pillBox=(px,pw)=>{const g=x.createLinearGradient(0,cy-ph/2,0,cy+ph/2);g.addColorStop(0,'#3a4688');g.addColorStop(1,'#1b2152');x.fillStyle=g;x.beginPath();x.roundRect(px,cy-ph/2,pw,ph,ph/2);x.fill();x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=2;x.stroke();};
  // time pill (far right)
  const tg=x.createLinearGradient(0,cy-ph/2,0,cy+ph/2);tg.addColorStop(0,'#e3353f');tg.addColorStop(1,'#9c1630');x.fillStyle=tg;x.beginPath();x.roundRect(880,cy-ph/2,170,ph,ph/2);x.fill();
- const m=/^\d{1,2}:\d{2}/.test(r.tm)?r.tm.match(/^(\S+)\s*(\S*)$/):null;T(m?m[1]:r.tm,985,cy,36,{dir:'ltr',w:900,max:140});
+ const SC=r.rs||r.tm;const m=/^\d{1,2}:\d{2}/.test(SC)?SC.match(/^(\S+)\s*(\S*)$/):null;T(m?m[1]:SC,985,cy,36,{dir:'ltr',w:900,max:140});
  // home (right) and away (left) pills
  if(!window.RESMODE)T('VS',555,cy,30,{dir:'ltr',w:900,c:'#f2f2f2',max:60});
  if(r.hl){const [w,hh]=fit(r.hl,54,54);x.drawImage(r.hl,822-w/2,cy-hh/2,w,hh);}
@@ -1048,8 +1048,8 @@ async function drawDay(){W=1080;H=1350;
    if(r.al){const [w,hh]=fit(r.al,96,96);x.drawImage(r.al,950-w/2,cy-hh/2,w,hh);}
    if(r.hl){const [w,hh]=fit(r.hl,96,96);x.drawImage(r.hl,130-w/2,cy-hh/2,w,hh);}
    T(r.an,880,cy,38,{al:'right',max:215});T(r.hn,200,cy,38,{al:'left',max:215});
-   const m=/^\d{1,2}:\d{2}/.test(r.tm)?r.tm.match(/^(\S+)\s*(\S*)$/):null;
-   T(m?m[1]:r.tm,540,cy,48,{dir:'ltr',w:900,max:220});
+   const SC=r.rs||r.tm;const m=/^\d{1,2}:\d{2}/.test(SC)?SC.match(/^(\S+)\s*(\S*)$/):null;
+   T(m?m[1]:SC,540,cy,48,{dir:'ltr',w:900,max:220});
    if(r.ch)T(r.ch,90,cy+58,28,{al:'left',dir:'ltr',max:380,w:700});
    if(r.co)T(r.co,990,cy+58,30,{al:'right',max:380,w:700});
    }
@@ -1243,7 +1243,7 @@ buildPicker();draw();initLeagueSelects();show(0);
   const cids=[...new Set(dd.games.map(g=>g.competitionId))].sort((x,y)=>RK((dd.comps[x]||{}).name||'')-RK((dd.comps[y]||{}).name||'')||LO.indexOf(x)-LO.indexOf(y));
   const games=[];let live=0;
   cids.forEach(cid=>dd.games.filter(g=>g.competitionId===cid).sort((a,b)=>new Date(a.startTime)-new Date(b.startTime)).forEach(g=>{if(g.statusGroup===4)games.push({g,cid});else live++;}));
-  const rows=games.map(({g,cid})=>({id:g.id,cid,cn:(dd.comps[cid]||{}).name||'',cv:(dd.comps[cid]||{}).imageVersion,hn:g.homeCompetitor.name,an:g.awayCompetitor.name,hm:__isr(g.homeCompetitor),am:__isr(g.awayCompetitor),hi:g.homeCompetitor.id,ai:g.awayCompetitor.id,hv:g.homeCompetitor.imageVersion,av:g.awayCompetitor.imageVersion,tm:String(g.awayCompetitor.score)+' - '+String(g.homeCompetitor.score),ch:'',co:'',on:true}));
+  const rows=games.map(({g,cid})=>({id:g.id,cid,cn:(dd.comps[cid]||{}).name||'',cv:(dd.comps[cid]||{}).imageVersion,hn:g.homeCompetitor.name,an:g.awayCompetitor.name,hm:__isr(g.homeCompetitor),am:__isr(g.awayCompetitor),hi:g.homeCompetitor.id,ai:g.awayCompetitor.id,hv:g.homeCompetitor.imageVersion,av:g.awayCompetitor.imageVersion,tm:String(g.awayCompetitor.score)+' - '+String(g.homeCompetitor.score),rs:String(g.homeCompetitor.score)+' - '+String(g.awayCompetitor.score),ch:'',co:'',on:true}));
   await Promise.all(rows.flatMap(r=>[crest(tl(r.hi,r.hv)).then(x=>r.hl=x),crest(tl(r.ai,r.av)).then(x=>r.al=x)]));
   const cs=new Set(rows.map(r=>r.cid));
   await Promise.all([...cs].map(async c=>{const r=rows.find(x=>x.cid===c);const im=await crest(cl(c,r.cv));rows.filter(x=>x.cid===c).forEach(x=>x.ll=im);const im2=await crest(cl(c,r.cv).replace('/Competitions/','/Competitions/Light/'));rows.filter(x=>x.cid===c).forEach(x=>x.lll=im2);}));
