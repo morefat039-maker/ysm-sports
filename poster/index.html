@@ -838,7 +838,8 @@ async function drawYsm(rows){
 }
 async function drawRows(rows){
  const WB=!!window.WROWS;
- const WW=960,HEAD=92,LH=40,LG=12,RH=46,FOOT=56;
+ const RS=!!window.RESMODE;
+ const WW=960,HEAD=92,LH=40,LG=12,RH=RS?58:46,FOOT=56;
  const lgs=[...new Set(rows.map(r=>r.cid))];
  const RHr=r=>{const L=rowLines(r);return (L&&L.length>1)?RH+(L.length-1)*22:RH;};const h=Math.max(WB?0:(D.style==='league'?0:1200),HEAD+lgs.length*(LH+LG)+rows.reduce((a,r)=>a+RHr(r),0)+FOOT);
  const sc=Math.min(2,Math.sqrt(14e6/(WW*h)));
@@ -862,13 +863,21 @@ async function drawRows(rows){
   y+=LH;
   rs.forEach(r=>{const rh=RHr(r),cy=y+rh/2;
    x.fillStyle=WB?'rgba(0,50,25,.14)':'rgba(255,255,255,.07)';x.fillRect(24,y+rh-1,912,1);
+   const TMX=RS?480:655;
    x.save();x.font='800 20px CA';const tw=x.measureText(r.tm).width;const pw=Math.max(76,tw+22);
-   if(!WB){x.fillStyle='rgba(8,70,40,.9)';x.strokeStyle='rgba(60,200,120,.6)';x.lineWidth=1.2;x.beginPath();x.roundRect(655-pw/2,cy-16,pw,32,8);x.fill();x.stroke();}x.restore();
-   txtAt(x,r.tm,655,cy+1,20,{dir:'ltr',w:800,c:WB?'#0b3d24':'#5cf0a0',max:pw-10});
+   if(!WB){x.fillStyle='rgba(8,70,40,.9)';x.strokeStyle='rgba(60,200,120,.6)';x.lineWidth=1.2;x.beginPath();x.roundRect(TMX-pw/2,cy-16,pw,32,8);x.fill();x.stroke();}x.restore();
+   txtAt(x,r.tm,TMX,cy+1,20,{dir:'ltr',w:800,c:WB?'#0b3d24':'#5cf0a0',max:pw-10});
+   if(RS){
+     if(r.hl){const [w,hh]=fit(r.hl,44,44);x.drawImage(r.hl,892-w/2,cy-hh/2,w,hh);}
+     txtAt(x,r.hn,866,cy+1,26,{al:'right',max:260,c:WB?'#10241a':'#fff'});
+     if(r.al){const [w,hh]=fit(r.al,44,44);x.drawImage(r.al,68-w/2,cy-hh/2,w,hh);}
+     txtAt(x,r.an,94,cy+1,26,{al:'left',max:260,c:WB?'#10241a':'#fff'});
+   }else{
    if(r.hl){const [w,hh]=fit(r.hl,32,32);x.drawImage(r.hl,866-w/2,cy-hh/2,w,hh);}
    txtAt(x,r.hn,844,cy+1,20,{al:'right',max:130,c:WB?'#10241a':'#fff'});
    if(r.al){const [w,hh]=fit(r.al,32,32);x.drawImage(r.al,566-w/2,cy-hh/2,w,hh);}
    txtAt(x,r.an,544,cy+1,20,{al:'right',max:130,c:WB?'#10241a':'#fff'});
+   }
    {
    const _Ls=rowLines(r);
    const _groups=(_Ls&&_Ls.length>1)?_Ls.map(function(l){return [l];}):[((r.lines&&r.lines.length)?r.lines:[{ch:r.ch,co:r.co}]).filter(function(l){return l&&(l.ch||l.co);}).slice(0,2)];
@@ -1237,7 +1246,7 @@ buildPicker();draw();initLeagueSelects();show(0);
    const res=await buildResults(o);
    if(!res.rows.length){$('resnote').textContent='مفيش ماتشات خلصت في اليوم ده.';return;}
    const d=new Date();d.setDate(d.getDate()+o);
-   D.rows=res.rows;D.style='rows';D.title='نتائج اليوم';D.date=new Date(d);
+   D.rows=res.rows;D.style='rows';window.RESMODE=true;D.title='نتائج اليوم';D.date=new Date(d);
    D.dateLabel=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}).format(d);
    await drawDay();
    cv3.width=cv2.width;cv3.height=cv2.height;cv3.getContext('2d').drawImage(cv2,0,0);
@@ -1246,6 +1255,7 @@ buildPicker();draw();initLeagueSelects();show(0);
    cv3.scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){$('resnote').textContent='حصلت مشكلة، جرب تاني.';}
   finally{
+   window.RESMODE=false;
    D.rows=prev.rows;D.title=prev.title;D.style=prev.style;D.dateLabel=prev.lab;D.date=prev.date;
    if(snap){cv2.width=snap.width;cv2.height=snap.height;cv2.getContext('2d').drawImage(snap,0,0);}
    delete b.dataset.busy;b.textContent='جهّز بوستر نتائج اليوم';
