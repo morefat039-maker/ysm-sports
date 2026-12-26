@@ -94,6 +94,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;t
 <div class="card" id="rescard"><h2>نتائج اليوم</h2>
 <p class="sub">بوستر منفصل عن بوستر الماتشات: بيعرض الماتشات اللي خلصت بس، وبمكان الوقت بتبان النتيجة النهائية. بياخد اليوم المختار من فوق (امبارح / النهارده / بكرة).</p>
 <p class="note" id="resnote" style="margin:0 0 6px">الماتشات اللي لسه شغالة مش بتظهر هنا.</p>
+<label>الشكل</label><div class="days" id="rsty"><button data-s="rows" class="on">الأبيض (الافتراضي)</button><button data-s="rowsnl">أخضر بدون لوجو</button><button data-s="ysm">بوستر 3</button><button data-s="pill">كبسولات الأندية</button><button data-s="card">بطاقات خضرا</button><button data-s="plain">شكل عادي</button></div>
 <button class="primary" id="mkres">جهّز بوستر نتائج اليوم</button>
 <canvas id="cv3" width="1080" height="1000" style="margin-top:12px;display:none"></canvas>
 <button class="primary" id="dl3" style="display:none">حفظ بوستر النتائج</button>
@@ -800,8 +801,8 @@ async function drawYsm(rows){
  x.save();x.fillStyle='rgba(255,255,255,.07)';x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=1.5;x.beginPath();x.roundRect(976,22,84,84,18);x.fill();x.stroke();x.restore();
  if(MARK.complete&&MARK.naturalWidth){const lw=74,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor='rgba(56,140,255,.95)';x.shadowBlur=18;x.drawImage(MARK,1018-lw/2,64-lh/2,lw,lh);x.shadowBlur=9;x.drawImage(MARK,1018-lw/2,64-lh/2,lw,lh);x.restore();}
  txtAt(x,'MATCHDAY \u2022 '+new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric'}).format(D.date||new Date()),26,42,20,{al:'left',w:600,max:340,dir:'ltr',c:'rgba(255,255,255,.55)'});
- txtAt(x,'مباريات '+dayWord,540,58,44,{max:760,w:800});
- txtAt(x,'القنوات الناقلة والمعلقين \u2022 بتوقيت القاهرة \u2022 '+(D.dateLabel||''),540,102,22,{max:820,w:600,c:'rgba(255,255,255,.75)'});
+ txtAt(x,(window.RESMODE?'نتائج اليوم':('مباريات '+dayWord)),540,58,44,{max:760,w:800});
+ txtAt(x,(window.RESMODE?'نتائج اليوم \u2022 ':'القنوات الناقلة والمعلقين \u2022 بتوقيت القاهرة \u2022 ')+(D.dateLabel||''),540,102,22,{max:820,w:600,c:'rgba(255,255,255,.75)'});
  const PAL=['#3b82f6','#f59e0b','#10b981','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316'];
  const CT=[['الإنجليزي','إنجلترا'],['الإسباني','إسبانيا'],['الاسباني','إسبانيا'],['الإيطالي','إيطاليا'],['الألماني','ألمانيا'],['الفرنسي','فرنسا'],['التركي','تركيا'],['أفريقيا','أفريقيا'],['افريقيا','أفريقيا'],['آسيا','آسيا'],['أوروبا','أوروبا'],['السعودي','السعودية'],['المصري','مصر'],['الأمريكي','أمريكا'],['الهولندي','هولندا'],['البرتغالي','البرتغال'],['البلجيكي','بلجيكا'],['اليوناني','اليونان'],['القطري','قطر'],['الإماراتي','الإمارات'],['المغربي','المغرب'],['الأرجنتيني','الأرجنتين'],['البرازيلي','البرازيل']];
  let y=HEAD,li=0;
@@ -848,7 +849,7 @@ async function drawRows(rows){
  const dayWord='اليوم';
  if(MARK.complete&&MARK.naturalWidth){const lw=150,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor=WB?'rgba(56,140,255,.40)':'rgba(56,140,255,.95)';x.shadowBlur=WB?10:22;x.drawImage(MARK,24,10,lw,lh);x.shadowBlur=WB?6:11;x.drawImage(MARK,24,10,lw,lh);x.restore();}
  
- txtAt(x,D.title||('مباريات '+dayWord),936,36,42,{al:'right',max:700,w:900,c:WB?'#0b3d24':'#fff'});
+ txtAt(x,D.title||((window.RESMODE?'نتائج اليوم':('مباريات '+dayWord))),936,36,42,{al:'right',max:700,w:900,c:WB?'#0b3d24':'#fff'});
  const dw=txtAt(x,D.dateLabel||'',936,68,17,{al:'right',max:520,w:600,c:WB?'#2f6b4d':'rgba(200,240,215,.85)'});
  {const fx=936-dw-12-26,fy=60;x.fillStyle='#ce1126';x.fillRect(fx,fy,26,6);x.fillStyle='#fff';x.fillRect(fx,fy+6,26,6);x.fillStyle='#000';x.fillRect(fx,fy+12,26,6);}
  const PAL=['#f0566b','#2fb3ff','#ff9b3d','#f5c518','#22e06b','#a78bfa','#14b8a6','#ec4899'];
@@ -909,7 +910,8 @@ async function drawRows(rows){
  txtAt(x,'YSM SPORTS \u2022 @YSMSPRZ',WW/2,h-FOOT/2,18,{dir:'ltr',w:800,c:WB?'#0f8a4a':'#22e06b',max:500});
 }
 async function drawRowsPlain(rows){
- const WW=960,HEAD=92,LH=40,LG=12,RH=46,FOOT=56;
+ const RS=!!window.RESMODE;
+ const WW=960,HEAD=92,LH=40,LG=12,RH=RS?58:46,FOOT=56;
  const lgs=[...new Set(rows.map(r=>r.cid))];
  const NLr=r=>{const L=rowLines(r);return L?L.length:1},RHr=r=>Math.max(RH,16+NLr(r)*26);const h=Math.max(1200,HEAD+lgs.length*(LH+LG)+rows.reduce((a,r)=>a+RHr(r),0)+FOOT);
  const sc=Math.min(2,Math.sqrt(14e6/(WW*h)));
@@ -918,7 +920,7 @@ async function drawRowsPlain(rows){
  const dayWord='اليوم';
  txtAt(x,'YSM SPORTS',24,38,30,{al:'left',dir:'ltr',w:900,c:'#22e06b',max:300});
  txtAt(x,'@YSMSPRZ',24,62,15,{al:'left',dir:'ltr',w:700,c:'rgba(200,240,215,.85)',max:200});
- txtAt(x,'مباريات '+dayWord,936,36,42,{al:'right',max:700,w:900});
+ txtAt(x,(window.RESMODE?'نتائج اليوم':('مباريات '+dayWord)),936,36,42,{al:'right',max:700,w:900});
  const dw=txtAt(x,D.dateLabel||'',936,68,17,{al:'right',max:520,w:600,c:'rgba(200,240,215,.85)'});
  {const fx=936-dw-12-26,fy=60;x.fillStyle='#ce1126';x.fillRect(fx,fy,26,6);x.fillStyle='#fff';x.fillRect(fx,fy+6,26,6);x.fillStyle='#000';x.fillRect(fx,fy+12,26,6);}
  const PAL=['#f0566b','#2fb3ff','#ff9b3d','#f5c518','#22e06b','#a78bfa','#14b8a6','#ec4899'];
@@ -934,6 +936,14 @@ async function drawRowsPlain(rows){
   rs.forEach(r=>{const rh=RHr(r),cy=y+rh/2;
    x.fillStyle='rgba(255,255,255,.07)';x.fillRect(24,y+rh-1,912,1);
    x.save();x.font='800 20px CA';const tw=x.measureText(r.tm).width;const pw=Math.max(76,tw+22);
+   if(RS){
+    x.fillStyle='rgba(8,70,40,.9)';x.strokeStyle='rgba(60,200,120,.6)';x.lineWidth=1.2;x.beginPath();x.roundRect(480-pw/2,cy-16,pw,32,8);x.fill();x.stroke();x.restore();
+    txtAt(x,r.tm,480,cy+1,20,{dir:'ltr',w:800,c:'#5cf0a0',max:pw-10});
+    if(r.hl){const [w,hh]=fit(r.hl,44,44);x.drawImage(r.hl,892-w/2,cy-hh/2,w,hh);}
+    txtAt(x,r.hn,866,cy+1,26,{al:'right',max:260});
+    if(r.al){const [w,hh]=fit(r.al,44,44);x.drawImage(r.al,68-w/2,cy-hh/2,w,hh);}
+    txtAt(x,r.an,94,cy+1,26,{al:'left',max:260});
+   }else{
    x.fillStyle='rgba(8,70,40,.9)';x.strokeStyle='rgba(60,200,120,.6)';x.lineWidth=1.2;x.beginPath();x.roundRect(934-pw,cy-16,pw,32,8);x.fill();x.stroke();x.restore();
    txtAt(x,r.tm,934-pw/2,cy+1,20,{dir:'ltr',w:800,c:'#5cf0a0',max:pw-10});
    if(r.hl){const [w,hh]=fit(r.hl,32,32);x.drawImage(r.hl,836-w/2,cy-hh/2,w,hh);}
@@ -941,6 +951,7 @@ async function drawRowsPlain(rows){
    txtAt(x,'vs',646,cy+1,13,{dir:'ltr',w:800,c:'#22e06b',max:30});
    if(r.al){const [w,hh]=fit(r.al,32,32);x.drawImage(r.al,610-w/2,cy-hh/2,w,hh);}
    txtAt(x,r.an,588,cy+1,20,{al:'right',max:150});
+   }
    const L=rowLines(r);
    if(L){L.forEach((l,i)=>tvLineX(x,l,425,cy+(i-(L.length-1)/2)*26,15,'right',395));}
    else{let px=425;
@@ -961,8 +972,8 @@ async function drawCardOld(rows){
  const dayWord='اليوم';
  if(MARK.complete&&MARK.naturalWidth){const lw=220,lh=lw*MARK.height/MARK.width;x.save();x.shadowColor='rgba(56,140,255,.95)';x.shadowBlur=28;x.drawImage(MARK,80,26,lw,lh);x.shadowBlur=14;x.drawImage(MARK,80,26,lw,lh);x.restore();}
  
- txtAt(x,'مباريات '+dayWord,820,150,70,{al:'right',max:760,w:800});
- txtAt(x,'القنوات الناقلة والمعلقين \u2022 بتوقيت القاهرة \u2022 '+(D.dateLabel||''),1020,222,30,{al:'right',max:960,w:600,c:'rgba(200,240,215,.85)'});
+ txtAt(x,(window.RESMODE?'نتائج اليوم':('مباريات '+dayWord)),820,150,70,{al:'right',max:760,w:800});
+ txtAt(x,(window.RESMODE?'نتائج اليوم \u2022 ':'القنوات الناقلة والمعلقين \u2022 بتوقيت القاهرة \u2022 ')+(D.dateLabel||''),1020,222,30,{al:'right',max:960,w:600,c:'rgba(200,240,215,.85)'});
  const PAL=['#f0566b','#2fb3ff','#ff9b3d','#f5c518','#22e06b','#a78bfa','#14b8a6','#ec4899'];
  let y=HEAD,li=0;
  lgs.forEach(cid=>{const rs=rows.filter(r=>r.cid===cid),f=rs[0],acc=PAL[li++%PAL.length];
@@ -997,9 +1008,9 @@ function pillRow(x,T,r,y){const cy=y+40,ph=66;
  const pillBox=(px,pw)=>{const g=x.createLinearGradient(0,cy-ph/2,0,cy+ph/2);g.addColorStop(0,'#3a4688');g.addColorStop(1,'#1b2152');x.fillStyle=g;x.beginPath();x.roundRect(px,cy-ph/2,pw,ph,ph/2);x.fill();x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=2;x.stroke();};
  // time pill (far right)
  const tg=x.createLinearGradient(0,cy-ph/2,0,cy+ph/2);tg.addColorStop(0,'#e3353f');tg.addColorStop(1,'#9c1630');x.fillStyle=tg;x.beginPath();x.roundRect(880,cy-ph/2,170,ph,ph/2);x.fill();
- const m=r.tm.match(/^(\S+)\s*(\S*)$/);T(m?m[1]:r.tm,985,cy,36,{dir:'ltr',w:900,max:100});
+ const m=/^\d{1,2}:\d{2}/.test(r.tm)?r.tm.match(/^(\S+)\s*(\S*)$/):null;T(m?m[1]:r.tm,985,cy,36,{dir:'ltr',w:900,max:140});
  // home (right) and away (left) pills
- T('VS',555,cy,30,{dir:'ltr',w:900,c:'#f2f2f2',max:60});
+ if(!window.RESMODE)T('VS',555,cy,30,{dir:'ltr',w:900,c:'#f2f2f2',max:60});
  if(r.hl){const [w,hh]=fit(r.hl,54,54);x.drawImage(r.hl,822-w/2,cy-hh/2,w,hh);}
  if(r.al){const [w,hh]=fit(r.al,54,54);x.drawImage(r.al,288-w/2,cy-hh/2,w,hh);}
  T(r.hn,715,cy,34,{max:195});T(r.an,405,cy,34,{max:195});
@@ -1022,8 +1033,8 @@ async function drawDay(){W=1080;H=1350;
  const T=(t,px,py,size,o={})=>{x.save();x.font=`${o.w||800} ${size}px CA`;x.textAlign=o.al||'center';x.textBaseline='middle';x.direction=o.dir||'rtl';x.fillStyle=o.c||'#fff';x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=10;x.shadowOffsetY=2;let s=size;while(x.measureText(t).width>(o.max||300)&&s>16){s-=2;x.font=`${o.w||800} ${s}px CA`;}x.fillText(t,px,py);x.restore();};
  if(pill){x.save();x.fillStyle='#0b0b0e';x.beginPath();x.roundRect(30,30,W-60,150,34);x.fill();const g=x.createLinearGradient(0,50,0,200);g.addColorStop(0,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,.08)');x.fillStyle=g;x.beginPath();x.roundRect(30,30,W-60,150,34);x.fill();x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.stroke();x.restore();
    if(MARK.complete&&MARK.naturalWidth){const lw=236,lh=lw*MARK.height/MARK.width,lx=62,ly=105-lh/2;x.save();x.shadowColor='rgba(56,140,255,.95)';x.shadowBlur=26;x.drawImage(MARK,lx,ly,lw,lh);x.shadowBlur=13;x.drawImage(MARK,lx,ly,lw,lh);x.restore();}
-   T('مباريات اليوم',700,78,66,{max:500});T(D.dateLabel||D.dayLabel,700,140,40,{max:500,w:700});}
- else{titleAt(x,'MATCH DAY',W/2,130,150);
+   T(window.RESMODE?'نتائج اليوم':'مباريات اليوم',700,78,66,{max:500});T(D.dateLabel||D.dayLabel,700,140,40,{max:500,w:700});}
+ else{titleAt(x,window.RESMODE?'RESULTS':'MATCH DAY',W/2,130,150);
  T(D.dayLabel,W/2,250,64,{max:800});}
  let y=HEAD;
  lgs.forEach(cid=>{const rs=rows.filter(r=>r.cid===cid);const f=rs[0];
@@ -1035,8 +1046,8 @@ async function drawDay(){W=1080;H=1350;
    if(r.al){const [w,hh]=fit(r.al,96,96);x.drawImage(r.al,950-w/2,cy-hh/2,w,hh);}
    if(r.hl){const [w,hh]=fit(r.hl,96,96);x.drawImage(r.hl,130-w/2,cy-hh/2,w,hh);}
    T(r.an,880,cy,38,{al:'right',max:215});T(r.hn,200,cy,38,{al:'left',max:215});
-   const m=r.tm.match(/^(\S+)\s*(\S*)$/);
-   T(m?m[1]:r.tm,540,cy,48,{dir:'ltr',w:900,max:170});
+   const m=/^\d{1,2}:\d{2}/.test(r.tm)?r.tm.match(/^(\S+)\s*(\S*)$/):null;
+   T(m?m[1]:r.tm,540,cy,48,{dir:'ltr',w:900,max:220});
    if(r.ch)T(r.ch,90,cy+58,28,{al:'left',dir:'ltr',max:380,w:700});
    if(r.co)T(r.co,990,cy+58,30,{al:'right',max:380,w:700});
    }
@@ -1236,17 +1247,19 @@ buildPicker();draw();initLeagueSelects();show(0);
   await Promise.all([...cs].map(async c=>{const r=rows.find(x=>x.cid===c);const im=await crest(cl(c,r.cv));rows.filter(x=>x.cid===c).forEach(x=>x.ll=im);const im2=await crest(cl(c,r.cv).replace('/Competitions/','/Competitions/Light/'));rows.filter(x=>x.cid===c).forEach(x=>x.lll=im2);}));
   return {rows,live};
  }
+ let RST='rows';
+ {const box=$('rsty');if(box)box.querySelectorAll('button').forEach(bt=>{bt.onclick=()=>{RST=bt.dataset.s;box.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===bt));const c3=$('cv3');if(c3&&c3.style.display==='block')$('mkres').click();};});}
  $('mkres').onclick=async()=>{
   const b=$('mkres');if(b.dataset.busy)return;b.dataset.busy='1';b.textContent='جاري التحضير...';
   const o=day;
-  const prev={rows:D.rows,title:D.title,style:D.style,lab:D.dateLabel,date:D.date};
+  const prev={rows:D.rows,title:D.title,style:D.style,lab:D.dateLabel,date:D.date,dl:D.dayLabel};
   const cv2=$('cv2'),cv3=$('cv3');let snap=null;
   try{if(cv2.width&&cv2.height){snap=document.createElement('canvas');snap.width=cv2.width;snap.height=cv2.height;snap.getContext('2d').drawImage(cv2,0,0);}}catch(e){}
   try{
    const res=await buildResults(o);
    if(!res.rows.length){$('resnote').textContent='مفيش ماتشات خلصت في اليوم ده.';return;}
    const d=new Date();d.setDate(d.getDate()+o);
-   D.rows=res.rows;D.style='rows';window.RESMODE=true;D.title='نتائج اليوم';D.date=new Date(d);
+   D.rows=res.rows;D.style=RST;window.RESMODE=true;D.title='نتائج اليوم';D.date=new Date(d);D.dayLabel='نتائج '+(dnames[d.getDay()]||'');
    D.dateLabel=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}).format(d);
    await drawDay();
    cv3.width=cv2.width;cv3.height=cv2.height;cv3.getContext('2d').drawImage(cv2,0,0);
@@ -1256,7 +1269,7 @@ buildPicker();draw();initLeagueSelects();show(0);
   }catch(e){$('resnote').textContent='حصلت مشكلة، جرب تاني.';}
   finally{
    window.RESMODE=false;
-   D.rows=prev.rows;D.title=prev.title;D.style=prev.style;D.dateLabel=prev.lab;D.date=prev.date;
+   D.rows=prev.rows;D.title=prev.title;D.style=prev.style;D.dateLabel=prev.lab;D.date=prev.date;D.dayLabel=prev.dl;
    if(snap){cv2.width=snap.width;cv2.height=snap.height;cv2.getContext('2d').drawImage(snap,0,0);}
    delete b.dataset.busy;b.textContent='جهّز بوستر نتائج اليوم';
   }
