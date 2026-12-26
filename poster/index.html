@@ -367,7 +367,7 @@ function chInfo(s){s=String(s||'');
  if(/on\s*sport|أون\s*سبورت|اون\s*سبورت/i.test(s)){const m=s.match(/(plus|max|ماكس|بلس)/i);const tg=m?(/max|ماكس/i.test(m[1])?'MAX':'PLUS'):(/(?:^|\D)1\s*$/.test(s)?'1':'');return {k:'onsport',plate:1,tag:tg};}
  if(/ثمانية|thmanyah/i.test(s)){const m=s.match(/(\d)/);return {k:'thmanyah',plate:1,num:m?m[1]:''};}
  if(/دبي الرياضية/.test(s)){const m=s.match(/(\d)/);return {k:'dubai',plate:1,num:m?m[1]:''};}
- if(/apple/i.test(s))return {k:'appletv',plate:1};
+ if(/apple/i.test(s))return {k:'appletv',plate:1};if(/المغربية|الرياضية المغربية|arryadia/i.test(s))return {k:'arryadia'};
  return null;}
 function domCol(im,fb){try{const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(im,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let r=0,g=0,b=0,n=0;for(let p=0;p<d.length;p+=4){const a=d[p+3];if(a<200)continue;const R=d[p],G=d[p+1],B=d[p+2];const mx=Math.max(R,G,B),mn=Math.min(R,G,B);if(mx>235&&mn>215)continue;if(mx<50)continue;if(mx-mn<45)continue;const w=(mx-mn);r+=R*w;g+=G*w;b+=B*w;n+=w;}if(!n)return fb.length?fb:[150,20,40];return [r/n,g/n,b/n].map(Math.round);}catch(e){return Array.isArray(fb)?fb:[150,20,40];}}
 const rgbs=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a==null?1:a})`;
