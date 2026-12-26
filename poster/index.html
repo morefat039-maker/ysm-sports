@@ -19,6 +19,7 @@ button,.btn{font-family:inherit;font-size:14px;border:1px solid var(--h);backgro
 .m{display:flex;flex-wrap:wrap;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:right;border:0;border-bottom:1px solid var(--h);border-radius:0;background:none;padding:9px 2px}.mtv{flex:0 0 100%;display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;color:#8a8577;margin:1px 0 3px}.mtv img{height:15px;width:auto;max-width:80px;object-fit:contain}.mtv img[src$="kuwait.png"]{height:18px}.mtv .ch-n{background:#5b2a86;color:#fff;border-radius:3px;padding:0 4px;font-size:10px;line-height:15px;font-weight:700}.mtv .mtvco{color:#5f5a4e}.mtv .mtvsep{color:#b9b2a3;font-weight:700;margin:0 1px}.mtv img[src$="dazn.png"],.mtv img[src$="arryadia.png"],.mtv img[src$="entv.png"]{height:18px}
 .m.on{background:#eef5f2}.m .tm{display:flex;align-items:center;gap:7px;flex:1;font-size:14px}.m .tm img{width:26px;height:26px;object-fit:contain}.m .tm.a{justify-content:flex-end;flex-direction:row-reverse}
 .m .k{font-size:13px;color:var(--ink2);min-width:48px;text-align:center}
+#reslist .m{position:relative;padding-left:22px}#reslist .m .tk{position:absolute;left:2px;top:50%;transform:translateY(-50%);color:#0f8a4a;font-weight:900;font-size:14px}
 label{display:block;font-size:13px;color:var(--ink2);margin:8px 0 3px}
 input[type=text]{width:100%;font-family:inherit;font-size:15px;border:1px solid var(--h);border-radius:10px;padding:9px 10px;background:#fff;color:var(--ink)}
 input[type=range]{width:100%}
@@ -96,6 +97,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;background:#111;t
 <p class="note" id="resnote" style="margin:0 0 6px">الماتشات اللي لسه شغالة مش بتظهر هنا.</p>
 <label>الشكل</label><div class="days" id="rsty"><button data-s="rows" class="on">الأبيض (الافتراضي)</button><button data-s="rowsnl">أخضر بدون لوجو</button><button data-s="ysm">بوستر 3</button><button data-s="pill">كبسولات الأندية</button><button data-s="card">بطاقات خضرا</button><button data-s="plain">شكل عادي</button></div>
 <button class="primary" id="mkres">جهّز بوستر نتائج اليوم</button>
+<div id="reslist"></div>
 <canvas id="cv3" width="1080" height="1000" style="margin-top:12px;display:none"></canvas>
 <button class="primary" id="dl3" style="display:none">حفظ بوستر النتائج</button>
 </div>
@@ -170,7 +172,7 @@ const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','�
 function mark(){[...$('days').children].forEach(b=>b.classList.toggle('on',+b.dataset.o===day));}
 const dayData={};
 async function getDay(o){if(dayData[o])return dayData[o];const d=new Date();d.setDate(d.getDate()+o);const j=await (await fetch(`${API}/games/allscores/?${P}&startDate=${dmy(d)}&endDate=${dmy(d)}&sports=1&showOdds=false`)).json();dayData[o]={comps:Object.fromEntries((j.competitions||[]).map(c=>[c.id,c])),games:(()=>{const __g=j.games||[];const __f=__g.filter(g=>LO.includes(g.competitionId)||LD.includes(g.id));return __f.length?__f:__g.filter(g=>__FB.includes(g.competitionId));})()};try{await Promise.race([window.__YSM_SDP||0,new Promise(r=>setTimeout(r,5000))])}catch(e){};dayData[o].games.forEach(g=>{const v=ovTime(g.startTime,g.homeCompetitor.name,g.awayCompetitor.name,g.id);if(v)g.startTime=v;});return dayData[o];}
-async function show(o){mark();$('list').textContent='جاري التحميل...';
+async function show(o){mark();try{window.dispatchEvent(new Event('ysm-day'));}catch(e){}$('list').textContent='جاري التحميل...';
  try{await getDay(o);}
  catch(e){$('list').textContent='مقدرتش أحمل الماتشات، جرب تاني.';return;}
  const {comps,games}=dayData[o];let __tv=null;try{__tv=await tvFor(o);}catch(e){}const __mc=[];if(__tv&&__tv.manual&&__tv.manual.length)__tv.manual.forEach((q,ix)=>{let cid='m:'+q.league;for(const k in comps){if(comps[k]&&comps[k].name===q.league&&games.some(g=>String(g.competitionId)===String(k))){cid=+k;break}}if(!comps[cid])comps[cid]={name:q.league};if(!games.some(g=>g.homeCompetitor&&g.awayCompetitor&&((g.homeCompetitor.name===q.home&&g.awayCompetitor.name===q.away)||(g.homeCompetitor.name===q.away&&g.awayCompetitor.name===q.home)))){const __MX={'الرجاء البيضاوي':[8204,1],'الرجاء البياضي':[8204,1],'الرجاء':[8204,1],'الوداد الرياضي':[8326,3],'الوداد':[8326,3]};const __h=__MX[q.home]||[0,0],__a=__MX[q.away]||[0,0];games.push({id:'m'+ix,competitionId:cid,startTime:q.time,homeCompetitor:{id:__h[0],name:q.home,imageVersion:__h[1]},awayCompetitor:{id:__a[0],name:q.away,imageVersion:__a[1]},statusText:''});}if(__mc.indexOf(cid)<0)__mc.push(cid);});if(D.style==='league'&&$('lgsel'))refreshLeagues();const L=$('list');L.innerHTML='';L.className='';
@@ -1247,30 +1249,61 @@ buildPicker();draw();initLeagueSelects();show(0);
   await Promise.all([...cs].map(async c=>{const r=rows.find(x=>x.cid===c);const im=await crest(cl(c,r.cv));rows.filter(x=>x.cid===c).forEach(x=>x.ll=im);const im2=await crest(cl(c,r.cv).replace('/Competitions/','/Competitions/Light/'));rows.filter(x=>x.cid===c).forEach(x=>x.lll=im2);}));
   return {rows,live};
  }
- let RST='rows';
- {const box=$('rsty');if(box)box.querySelectorAll('button').forEach(bt=>{bt.onclick=()=>{RST=bt.dataset.s;box.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===bt));const c3=$('cv3');if(c3&&c3.style.display==='block')$('mkres').click();};});}
+ let RST='rows',RES=null;
+ window.addEventListener('ysm-day',()=>{RES=null;const L=$('reslist');if(L)L.innerHTML='';const n=$('resnote');if(n)n.textContent='الماتشات اللي لسه شغالة مش بتظهر هنا.';const c3=$('cv3');if(c3)c3.style.display='none';const d3=$('dl3');if(d3)d3.style.display='none';});
+ {const box=$('rsty');if(box)box.querySelectorAll('button').forEach(bt=>{bt.onclick=()=>{RST=bt.dataset.s;box.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===bt));if(RES){paintRes();}else{const c3=$('cv3');if(c3&&c3.style.display==='block')$('mkres').click();}};});}
+ function renderResPicker(){
+  const L=$('reslist');if(!L)return;L.innerHTML='';L.className='';
+  if(!RES||!RES.rows.length)return;
+  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;margin:6px 0 4px';
+  const bA=document.createElement('button');bA.type='button';bA.textContent='اختار الكل';
+  const bN=document.createElement('button');bN.type='button';bN.textContent='الغي الكل';
+  bar.appendChild(bA);bar.appendChild(bN);L.appendChild(bar);
+  bA.onclick=()=>{RES.rows.forEach(r=>r.on=true);renderResPicker();paintRes();};
+  bN.onclick=()=>{RES.rows.forEach(r=>r.on=false);renderResPicker();paintRes();};
+  const seen=new Set();
+  RES.rows.forEach(r=>{
+   if(!seen.has(r.cid)){seen.add(r.cid);const h=document.createElement('div');h.className='lg';
+    h.innerHTML=((String(r.cid).indexOf('m:')===0&&!MCL[r.cid])?'':'<img src="'+(MCL[r.cid]?cl(MCL[r.cid][0],MCL[r.cid][1]):cl(r.cid,r.cv))+'" alt="">')+'<span></span>';
+    h.lastChild.textContent=r.cn;L.appendChild(h);}
+   const b=document.createElement('button');b.className='m'+(r.on?' on':'');b.type='button';
+   const side=(id,ver,isr)=>'<div class="tm">'+((!id||isr)?'':'<img src="'+tl(id,ver)+'" alt="">')+'<span></span></div>';
+   b.innerHTML=side(r.hi,r.hv,r.hm)+'<div class="k">'+r.tm+'</div>'+side(r.ai,r.av,r.am).replace('class="tm"','class="tm a"');
+   b.querySelectorAll('span')[0].textContent=r.hm?__DASH:r.hn;
+   b.querySelectorAll('span')[1].textContent=r.am?__DASH:r.an;
+   if(r.on){const t=document.createElement('span');t.className='tk';t.textContent='\u2713';b.appendChild(t);}
+   b.onclick=()=>{r.on=!r.on;renderResPicker();paintRes();};
+   L.appendChild(b);
+  });
+ }
+ async function paintRes(){
+  if(!RES)return;
+  const cv2=$('cv2'),cv3=$('cv3');const on=RES.rows.filter(r=>r.on);
+  if(!on.length){$('resnote').textContent='مفيش ماتشات متختارة. علّم على ماتش واحد على الأقل.';cv3.style.display='none';$('dl3').style.display='none';return;}
+  const prev={rows:D.rows,title:D.title,style:D.style,lab:D.dateLabel,date:D.date,dl:D.dayLabel};
+  let snap=null;try{if(cv2.width&&cv2.height){snap=document.createElement('canvas');snap.width=cv2.width;snap.height=cv2.height;snap.getContext('2d').drawImage(cv2,0,0);}}catch(e){}
+  try{
+   D.rows=RES.rows;D.style=RST;window.RESMODE=true;D.title='نتائج اليوم';D.date=RES.date;D.dateLabel=RES.label;D.dayLabel=RES.dayLabel;
+   await drawDay();
+   cv3.width=cv2.width;cv3.height=cv2.height;cv3.getContext('2d').drawImage(cv2,0,0);
+   cv3.style.display='block';$('dl3').style.display='block';
+   $('resnote').textContent='الماتشات اللي خلصت: '+RES.rows.length+' • متختار: '+on.length+(RES.live?(' • لسه شغالة ومش ظاهرة: '+RES.live):'');
+  }catch(e){$('resnote').textContent='حصلت مشكلة، جرب تاني.';}
+  finally{window.RESMODE=false;D.rows=prev.rows;D.title=prev.title;D.style=prev.style;D.dateLabel=prev.lab;D.date=prev.date;D.dayLabel=prev.dl;if(snap){cv2.width=snap.width;cv2.height=snap.height;cv2.getContext('2d').drawImage(snap,0,0);}}
+ }
  $('mkres').onclick=async()=>{
   const b=$('mkres');if(b.dataset.busy)return;b.dataset.busy='1';b.textContent='جاري التحضير...';
   const o=day;
-  const prev={rows:D.rows,title:D.title,style:D.style,lab:D.dateLabel,date:D.date,dl:D.dayLabel};
-  const cv2=$('cv2'),cv3=$('cv3');let snap=null;
-  try{if(cv2.width&&cv2.height){snap=document.createElement('canvas');snap.width=cv2.width;snap.height=cv2.height;snap.getContext('2d').drawImage(cv2,0,0);}}catch(e){}
   try{
    const res=await buildResults(o);
    if(!res.rows.length){$('resnote').textContent='مفيش ماتشات خلصت في اليوم ده.';return;}
    const d=new Date();d.setDate(d.getDate()+o);
-   D.rows=res.rows;D.style=RST;window.RESMODE=true;D.title='نتائج اليوم';D.date=new Date(d);D.dayLabel='نتائج '+(dnames[d.getDay()]||'');
-   D.dateLabel=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}).format(d);
-   await drawDay();
-   cv3.width=cv2.width;cv3.height=cv2.height;cv3.getContext('2d').drawImage(cv2,0,0);
-   cv3.style.display='block';$('dl3').style.display='block';
-   $('resnote').textContent='الماتشات اللي خلصت: '+res.rows.length+(res.live?(' • لسه شغالة ومش ظاهرة: '+res.live):'');
-   cv3.scrollIntoView({behavior:'smooth',block:'start'});
+   RES={rows:res.rows,live:res.live,date:new Date(d),label:new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}).format(d),dayLabel:'نتائج '+(dnames[d.getDay()]||'')};
+   renderResPicker();
+   await paintRes();
+   const c3=$('cv3');if(c3&&c3.style.display==='block')c3.scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){$('resnote').textContent='حصلت مشكلة، جرب تاني.';}
   finally{
-   window.RESMODE=false;
-   D.rows=prev.rows;D.title=prev.title;D.style=prev.style;D.dateLabel=prev.lab;D.date=prev.date;D.dayLabel=prev.dl;
-   if(snap){cv2.width=snap.width;cv2.height=snap.height;cv2.getContext('2d').drawImage(snap,0,0);}
    delete b.dataset.busy;b.textContent='جهّز بوستر نتائج اليوم';
   }
  };
