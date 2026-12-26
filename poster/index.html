@@ -1224,7 +1224,7 @@ buildPicker();draw();initLeagueSelects();show(0);
   const rows=games.map(({g,cid})=>({id:g.id,cid,cn:(dd.comps[cid]||{}).name||'',cv:(dd.comps[cid]||{}).imageVersion,hn:g.homeCompetitor.name,an:g.awayCompetitor.name,hm:__isr(g.homeCompetitor),am:__isr(g.awayCompetitor),hi:g.homeCompetitor.id,ai:g.awayCompetitor.id,hv:g.homeCompetitor.imageVersion,av:g.awayCompetitor.imageVersion,tm:String(g.awayCompetitor.score)+' - '+String(g.homeCompetitor.score),ch:'',co:'',on:true}));
   await Promise.all(rows.flatMap(r=>[crest(tl(r.hi,r.hv)).then(x=>r.hl=x),crest(tl(r.ai,r.av)).then(x=>r.al=x)]));
   const cs=new Set(rows.map(r=>r.cid));
-  await Promise.all([...cs].map(async c=>{const r=rows.find(x=>x.cid===c);let im=await crest(cl(c,r.cv));if(!im)im=await crest(cl(c,r.cv).replace('/Competitions/','/Competitions/Light/'));rows.filter(x=>x.cid===c).forEach(x=>x.ll=im);}));
+  await Promise.all([...cs].map(async c=>{const r=rows.find(x=>x.cid===c);const im=await crest(cl(c,r.cv));rows.filter(x=>x.cid===c).forEach(x=>x.ll=im);const im2=await crest(cl(c,r.cv).replace('/Competitions/','/Competitions/Light/'));rows.filter(x=>x.cid===c).forEach(x=>x.lll=im2);}));
   return {rows,live};
  }
  $('mkres').onclick=async()=>{
