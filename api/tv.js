@@ -63,6 +63,12 @@ const KOORA_COMP = {
 const CHWORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 function chNorm(s) {
   s = String(s || '').replace(/\s+/g, ' ').trim();
+  // as-goal prints the channels in Arabic script; turn them into the spellings the site draws.
+  s = s.replace(/^بي\s*إن\s*سبورت\s*/i, 'beIN SPORTS ').replace(/^بي\s*ان\s*سبورت\s*/i, 'beIN SPORTS ')
+       .replace(/^أون\s*سبورت\s*/i, 'ON Sport ').replace(/^اون\s*سبورت\s*/i, 'ON Sport ')
+       .replace(/^الكأس\s*/i, 'الكأس ').replace(/^الكاس\s*/i, 'الكأس ')
+       .replace(/\s+/g, ' ').trim();
+  s = s.replace(/^(ON Sport)\s*ماكس$/i, '$1 MAX').replace(/^(ON Sport)\s*بلس$/i, '$1 PLUS');
   let m = s.match(/^be\s*in\s*sports?\s*(?:mena\s*)?(\d{1,2})$/i);
   if (m) return 'beIN SPORTS ' + m[1];
   m = s.match(/^alkass\s*(?:channel\s*)?([a-z]+|\d+)$/i);
@@ -106,6 +112,33 @@ async function koooraArticles(date) {
         if (chs.length > 1) row.more = chs.slice(1).map(c => ({ ch: c }));
         rows.push(row);
       } catch (e) { /* skip this match */ }
+    }
+  }
+  return rows;
+}
+
+
+// as-goal publishes one page a day with every match, its channel and its commentator, in Arabic.
+// It covers the Asian and Gulf competitions the kooora daily table skips, so it is the source
+// that fills the commentator for those fixtures.
+async function asgoal(date) {
+  const rows = [];
+  const html = await get('https://as-goal.net/commentators-channels/');
+  const dayStart = Date.parse(date + 'T00:00:00+02:00') / 1000;
+  const dayEnd = dayStart + 86400;
+  for (const b of html.split('<div class="dlhc-lg">').slice(1)) {
+    for (const m of b.split('<a class="dlhc-m').slice(1)) {
+      const ts = +(((m.match(/data-ts="(\d+)"/) || [])[1]) || 0);
+      if (!ts || ts < dayStart || ts >= dayEnd) continue;
+      const grab = re => { const x = m.match(re); return x ? dec(x[1]) : ''; };
+      const home = grab(/<span class="dlhc-t">[\s\S]{0,300}?<b><span data-lang="ar">([^<]+)</);
+      const away = grab(/<span class="dlhc-t dlhc-t-a">[\s\S]{0,300}?<b><span data-lang="ar">([^<]+)</);
+      if (!home || !away) continue;
+      const fields = [...m.matchAll(/<span class="dlhc-f-i">[\s\S]{0,400}?<span data-lang="ar">([^<]+)<\/span>/g)].map(x => dec(x[1]));
+      const ch = chNorm(fields[0] || '');
+      const co = fields[1] || '';
+      if (!ch && !co) continue;
+      rows.push({ home, away, ch, co });
     }
   }
   return rows;
@@ -263,9 +296,21 @@ module.exports = async (req, res) => {
   const mergedOv = [...(OVERRIDES[date] || [])];
   const nk = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, '').replace(/(.)\1+/g, '$1');
   for (const o of dyn) { const i = mergedOv.findIndex(x => x.home === o.home && x.away === o.away); if (i >= 0) mergedOv[i] = Object.assign({}, mergedOv[i], o); else mergedOv.push(o); }
-  // Fixtures in the competitions the daily table skips (Asian, Gulf): read kooora's per-match
-  // channel article so they fill themselves as soon as the broadcaster is announced.
-  try { for (const k of await koooraArticles(date)) { if (!mergedOv.some(x => nk(x.home) === nk(k.home) && nk(x.away) === nk(k.away))) mergedOv.push(k); } } catch (e) { out.errors.push('kart: ' + e); }
+  // Fixtures in the competitions the daily table skips (Asian, Gulf): as-goal gives the
+  // channel and the commentator, kooora's per-match article adds the other broadcasters.
+  let kart = [];
+  try { kart = await koooraArticles(date); } catch (e) { out.errors.push('kart: ' + e); }
+  try {
+    for (const a of await asgoal(date)) {
+      const k = kart.find(x => nk(x.home) === nk(a.home) && nk(x.away) === nk(a.away));
+      if (k) {
+        const extra = [k.ch].concat((k.more || []).map(x => x.ch)).filter(Boolean).filter(c => nk(c) !== nk(a.ch));
+        if (extra.length) a.more = extra.map(c => ({ ch: c }));
+      }
+      if (!mergedOv.some(x => nk(x.home) === nk(a.home) && nk(x.away) === nk(a.away))) mergedOv.push(a);
+    }
+  } catch (e) { out.errors.push('asgoal: ' + e); }
+  for (const k of kart) { if (!mergedOv.some(x => nk(x.home) === nk(k.home) && nk(x.away) === nk(k.away))) mergedOv.push(k); }
   // Last-known-good cache: the ysscores feed drops rows when its day boundary shifts or a per-match fetch times out.
   // Keep every channel/commentator it has shown (Blob store) and serve them as lowest-priority overrides.
   let cached = [];
