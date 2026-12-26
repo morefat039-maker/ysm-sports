@@ -1,6 +1,10 @@
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const MONTHS = { 'يناير': 1, 'فبراير': 2, 'مارس': 3, 'ابريل': 4, 'أبريل': 4, 'إبريل': 4, 'مايو': 5, 'يونيو': 6, 'يوليو': 7, 'أغسطس': 8, 'اغسطس': 8, 'سبتمبر': 9, 'أكتوبر': 10, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12 };
 const dec = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+// A commentator name the user permanently excluded (16 Dec). Whatever a source prints, it must
+// never reach a row: drop that commentator and keep the channel.
+const BANNED_CO = /الطيب/;
+const cleanCo = s => (BANNED_CO.test(String(s || '')) ? '' : s);
 async function get(u) { let err; for (let i = 0; i < 3; i++) { try { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 7000); const r = await fetch(u, { headers: { 'user-agent': UA, 'accept-language': 'ar' }, signal: ac.signal }); clearTimeout(to); if (!r.ok) throw new Error(u + ' ' + r.status); return await r.text(); } catch (e) { err = e; await new Promise(r => setTimeout(r, 400)); } } throw err; }
 
 // User-forwarded confirmed data (from official-style posts the user sends).
@@ -342,6 +346,9 @@ module.exports = async (req, res) => {
   out.overrides = mergedOv.map(o => { const r = { home: o.home, away: o.away, ch: o.ch || '', co: o.co || '' }; if (o.force) r.force = true; if (Array.isArray(o.more) && o.more.length) r.more = o.more.map(x => ({ ch: x.ch || '', co: x.co || '' })); return r; });
   out.manual = dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }));
   const empty = !out.kooora.length && !out.filgoal.length && !out.ysscores.length;
+  for (const arr of [out.kooora, out.filgoal, out.ysscores, out.overrides]) {
+    for (const r of arr) { if (r && r.co) r.co = cleanCo(r.co); if (r && Array.isArray(r.more)) for (const m of r.more) if (m && m.co) m.co = cleanCo(m.co); }
+  }
   const body = JSON.stringify(out);
   if (empty && hit && Date.now() - hit.t < TVSTALE) { res.setHeader('cache-control', 'no-store'); return res.end(hit.b); }
   if (!empty) TVCACHE[date] = { t: Date.now(), b: body };
