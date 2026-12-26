@@ -50,6 +50,66 @@ const OVERRIDES = {
 };
 
 
+
+// Kooora writes one «القنوات الناقلة» article per notable match, and that article names every
+// broadcaster carrying it — including the Asian and Gulf competitions its daily table leaves out.
+// The competitions listed here are read from that article, so their fixtures fill themselves
+// instead of waiting for someone to send a screenshot. Add a competition by its 365 id and the
+// kooora competition page URL; nothing else is needed.
+const KOORA_COMP = {
+  '623': 'https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9/%D8%AF%D9%88%D8%B1%D9%8A-%D8%A3%D8%A8%D8%B7%D8%A7%D9%84-%D8%A3%D8%B3%D9%8A%D8%A7-%D8%A7%D9%84%D9%86%D8%AE%D8%A8%D8%A9/1fedahp0rws09tj451onten8r',
+};
+const CHWORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+function chNorm(s) {
+  s = String(s || '').replace(/\s+/g, ' ').trim();
+  let m = s.match(/^be\s*in\s*sports?\s*(?:mena\s*)?(\d{1,2})$/i);
+  if (m) return 'beIN SPORTS ' + m[1];
+  m = s.match(/^alkass\s*(?:channel\s*)?([a-z]+|\d+)$/i);
+  if (m) { const w = m[1].toLowerCase(); const n = CHWORDS[w] || (/^\d+$/.test(w) ? w : ''); return 'الكأس' + (n ? ' ' + n : ''); }
+  return s;
+}
+async function koooraArticles(date) {
+  const rows = [];
+  let games = [];
+  try {
+    const { jget, B365, Q365 } = require('./_push.js');
+    const [Y, M, D] = date.split('-');
+    const d = await jget(`${B365}/games/allscores/?${Q365}&sports=1&startDate=${D}/${M}/${Y}&endDate=${D}/${M}/${Y}&onlyMajorGames=false`);
+    games = (d.games || []).filter(g => g && KOORA_COMP[g.competitionId]);
+  } catch (e) { return rows; }
+  if (!games.length) return rows;
+  for (const cid of [...new Set(games.map(g => g.competitionId))]) {
+    let page = '';
+    try { page = await get(KOORA_COMP[cid]); } catch (e) { continue; }
+    const flat = page.split('\\"').join('"').split('&quot;').join('"');
+    const arts = [...flat.matchAll(/"url":"(\/[^"]+)"[^}]{0,400}?"name":"([^"]+)"/g)].map(m => ({ url: m[1], name: m[2] }));
+    for (const g of games.filter(x => x.competitionId === cid)) {
+      const hn = g.homeCompetitor && g.homeCompetitor.name, an = g.awayCompetitor && g.awayCompetitor.name;
+      if (!hn || !an) continue;
+      const art = arts.find(a => /القنوات الناقلة/.test(a.name) && a.name.includes(hn) && a.name.includes(an));
+      if (!art) continue;
+      try {
+        const aurl = /^\/(%D9%83|ك)/.test(art.url) ? art.url : '/%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85' + art.url;
+        const h = await get('https://www.kooora.com' + aurl);
+        const txt = dec(h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' '));
+        const segs = txt.split('شاهد على ').slice(1);
+        const chs = [];
+        for (const seg of segs) {
+          const m = seg.match(/^([A-Za-z][A-Za-z0-9 .]{1,28})/);
+          if (!m) continue;
+          const c = chNorm(m[1]);
+          if (c && !chs.includes(c)) chs.push(c);
+        }
+        if (!chs.length) continue;
+        const row = { home: hn, away: an, ch: chs[0] };
+        if (chs.length > 1) row.more = chs.slice(1).map(c => ({ ch: c }));
+        rows.push(row);
+      } catch (e) { /* skip this match */ }
+    }
+  }
+  return rows;
+}
+
 // Feeds print kickoff times as 12-hour clock with a م/ص marker; keep the afternoon/evening part.
 const t24 = s => {
   const m = String(s || '').match(/(\d{1,2}):(\d\d)\s*(<i[^>]*>([^<]*)<\/i>|م|ص|pm|am|PM|AM)?/);
@@ -200,7 +260,11 @@ module.exports = async (req, res) => {
   let dyn = [];
   try { const { kvGet } = require('./_push.js'); const it = (await kvGet('tvover')) || {}; dyn = it[date] || []; } catch (e) { out.errors.push('tvover: ' + e); }
   const mergedOv = [...(OVERRIDES[date] || [])];
+  const nk = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, '').replace(/(.)\1+/g, '$1');
   for (const o of dyn) { const i = mergedOv.findIndex(x => x.home === o.home && x.away === o.away); if (i >= 0) mergedOv[i] = Object.assign({}, mergedOv[i], o); else mergedOv.push(o); }
+  // Fixtures in the competitions the daily table skips (Asian, Gulf): read kooora's per-match
+  // channel article so they fill themselves as soon as the broadcaster is announced.
+  try { for (const k of await koooraArticles(date)) { if (!mergedOv.some(x => nk(x.home) === nk(k.home) && nk(x.away) === nk(k.away))) mergedOv.push(k); } } catch (e) { out.errors.push('kart: ' + e); }
   // Last-known-good cache: the ysscores feed drops rows when its day boundary shifts or a per-match fetch times out.
   // Keep every channel/commentator it has shown (Blob store) and serve them as lowest-priority overrides.
   let cached = [];
@@ -225,7 +289,6 @@ module.exports = async (req, res) => {
   // The cache keeps spellings from whichever feed answered first ("فينيسا" vs "فينيزيا"), so an
   // entry that only exists in the cache can shadow a curated one for the same match. Compare
   // loosely and let the curated row win.
-  const nk = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, '').replace(/(.)\1+/g, '$1');
   for (const c of cached) {
     const dup = mergedOv.some(x => nk(x.home) === nk(c.home) && nk(x.away) === nk(c.away));
     if (!dup) mergedOv.push({ home: c.home, away: c.away, ch: c.ch, co: c.co });
