@@ -373,6 +373,7 @@ function chInfo(s){s=String(s||'');
  if(/bein/i.test(s)){const x=/xtra/i.test(s);const m=s.match(/(\d)\s*(HD)?\s*(TR)?\s*$/i)||s.match(/(\d)/);return {k:'bein',tag:x?'XTRA '+((s.match(/(\d)/)||[])[1]||''):'',num:x?'':(m?m[1]:'')};}
  if(/mbc.*(action|اكشن)/i.test(s))return {k:'mbcaction',plate:1};
  if(/(mbc.*)?(شاهد|shahid)/i.test(s))return {k:'shahid',plate:1};
+ if(/شاشا|shasha/i.test(s))return {k:'shasha',plate:1};
  if(/starz|ستارزبلاي/i.test(s))return {k:'starz'};
  if(/on\s*sport|أون\s*سبورت|اون\s*سبورت/i.test(s)){const m=s.match(/(plus|max|ماكس|بلس)/i);const tg=m?(/max|ماكس/i.test(m[1])?'MAX':'PLUS'):(/(?:^|\D)1\s*$/.test(s)?'1':'');return {k:'onsport',plate:1,tag:tg};}
  if(/ثمانية|thmanyah/i.test(s)){const m=s.match(/(\d)/);return {k:'thmanyah',plate:1,num:m?m[1]:''};}
