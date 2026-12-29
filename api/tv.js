@@ -10,6 +10,11 @@ async function get(u) { let err; for (let i = 0; i < 3; i++) { try { const ac = 
 // User-forwarded confirmed data (from official-style posts the user sends).
 // Applied after Kooora/Filgoal; overrides Yalla Shoot. Add one line per post.
 const OVERRIDES = {
+  // دندي يونايتد × سيلتك - الدوري الأسكتلندي الجولة 21، الأربعاء 30 ديسمبر 2026.
+  // من صورة رادار كورة اللي بعتها: الشارقة الرياضية، والمعلق سالم السالمي.
+  '2026-12-30': [
+    { force: true, home: 'دندي يونايتد', away: 'سيلتك', ch: 'الشارقة الرياضية', co: 'سالم السالمي' },
+  ],
   // كأس السوبر التركي 2027 (4 فرق، 4-9 يناير) - ON Sport حصريًا في مصر، والقناة الفرعية والمعلق لسه معلنوش
   '2027-01-04': [
     { home: 'جلطة سراي', away: 'قونيا سبور', ch: 'ON Sport' },
