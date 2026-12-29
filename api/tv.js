@@ -10,6 +10,20 @@ async function get(u) { let err; for (let i = 0; i < 3; i++) { try { const ac = 
 // User-forwarded confirmed data (from official-style posts the user sends).
 // Applied after Kooora/Filgoal; overrides Yalla Shoot. Add one line per post.
 const OVERRIDES = {
+  // كأس السوبر التركي 2027 (4 فرق، 4-9 يناير) - ON Sport حصريًا في مصر، والقناة الفرعية والمعلق لسه معلنوش
+  '2027-01-04': [
+    { home: 'جلطة سراي', away: 'قونيا سبور', ch: 'ON Sport' },
+  ],
+  '2027-01-05': [
+    { home: 'طرابزون سبور', away: 'فنربخشة', ch: 'ON Sport' },
+  ],
+  // كأس السوبر الإسباني 2027 (إسطنبول، 2-6 فبراير) - MBC في الشرق الأوسط، من غير معلق معلن
+  '2027-02-02': [
+    { home: 'برشلونة', away: 'أتلتيكو مدريد', ch: 'MBC شاهد' },
+  ],
+  '2027-02-03': [
+    { home: 'ريال سوسييداد', away: 'ريال مدريد', ch: 'MBC شاهد' },
+  ],
   '2026-12-08': [
     { home: 'برشلونة', away: 'مانشستر سيتي', co: 'عامر الخوذيري' },
     { home: 'فياريال', away: 'صباح باكو', ch: 'beIN SPORTS 4', co: 'نوفل باشي' },
@@ -268,6 +282,12 @@ async function yalla(date, covered) {
 const TVCACHE = global.__TVCACHE || (global.__TVCACHE = {});
 const TVTTL = 180e3;   // serve a fresh-enough copy for 3 minutes
 const TVSTALE = 900e3; // on upstream trouble, fall back to a copy up to 15 minutes old
+// Fixtures that are announced but not in the 365 feed yet (the Super Cups). Same shape as the KV manual
+// rows; both pages drop a manual row the moment the live feed carries the same match.
+const MANUAL_FIXTURES = {
+  '2027-02-02': [{ home: 'برشلونة', away: 'أتلتيكو مدريد', league: 'كأس السوبر الإسباني', time: '2027-02-02T21:00:00+02:00' }],
+  '2027-02-03': [{ home: 'ريال سوسييداد', away: 'ريال مدريد', league: 'كأس السوبر الإسباني', time: '2027-02-03T21:00:00+02:00' }],
+};
 module.exports = async (req, res) => {
   const date = String((req.query && req.query.date) || '');
   res.setHeader('content-type', 'application/json; charset=utf-8');
@@ -344,7 +364,7 @@ module.exports = async (req, res) => {
     if (!dup) mergedOv.push({ home: c.home, away: c.away, ch: c.ch, co: c.co });
   }
   out.overrides = mergedOv.map(o => { const r = { home: o.home, away: o.away, ch: o.ch || '', co: o.co || '' }; if (o.force) r.force = true; if (Array.isArray(o.more) && o.more.length) r.more = o.more.map(x => ({ ch: x.ch || '', co: x.co || '' })); return r; });
-  out.manual = dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }));
+  out.manual = [...(MANUAL_FIXTURES[date] || []), ...dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }))];
   const empty = !out.kooora.length && !out.filgoal.length && !out.ysscores.length;
   for (const arr of [out.kooora, out.filgoal, out.ysscores, out.overrides]) {
     for (const r of arr) { if (r && r.co) r.co = cleanCo(r.co); if (r && Array.isArray(r.more)) for (const m of r.more) if (m && m.co) m.co = cleanCo(m.co); }
