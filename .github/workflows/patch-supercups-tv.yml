@@ -1,0 +1,63 @@
+name: patch-supercups-tv
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-supercups-tv.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          #!/usr/bin/env python3
+          """Same Super Cup channel data in api/tv.js, the file the Node server actually serves /api/tv from."""
+          from pathlib import Path
+
+          def sub(s, a, b, tag):
+              n = s.count(a)
+              assert n == 1, (tag, n)
+              return s.replace(a, b)
+
+          p = Path('api/tv.js')
+          s = p.read_text(encoding='utf-8')
+          if 'MANUAL_FIXTURES' in s:
+              print('api/tv.js already patched')
+          else:
+              s = sub(s, 'const OVERRIDES = {\n', """const OVERRIDES = {
+            // كأس السوبر التركي 2027 (4 فرق، 4-9 يناير) - ON Sport حصريًا في مصر، والقناة الفرعية والمعلق لسه معلنوش
+            '2027-01-04': [
+              { home: 'جلطة سراي', away: 'قونيا سبور', ch: 'ON Sport' },
+            ],
+            '2027-01-05': [
+              { home: 'طرابزون سبور', away: 'فنربخشة', ch: 'ON Sport' },
+            ],
+            // كأس السوبر الإسباني 2027 (إسطنبول، 2-6 فبراير) - MBC في الشرق الأوسط، من غير معلق معلن
+            '2027-02-02': [
+              { home: 'برشلونة', away: 'أتلتيكو مدريد', ch: 'MBC شاهد' },
+            ],
+            '2027-02-03': [
+              { home: 'ريال سوسييداد', away: 'ريال مدريد', ch: 'MBC شاهد' },
+            ],
+          """, 'api OVERRIDES')
+              s = sub(s, 'module.exports = async (req, res) => {', """// Fixtures that are announced but not in the 365 feed yet (the Super Cups). Same shape as the KV manual
+          // rows; both pages drop a manual row the moment the live feed carries the same match.
+          const MANUAL_FIXTURES = {
+            '2027-02-02': [{ home: 'برشلونة', away: 'أتلتيكو مدريد', league: 'كأس السوبر الإسباني', time: '2027-02-02T21:00:00+02:00' }],
+            '2027-02-03': [{ home: 'ريال سوسييداد', away: 'ريال مدريد', league: 'كأس السوبر الإسباني', time: '2027-02-03T21:00:00+02:00' }],
+          };
+          module.exports = async (req, res) => {""", 'api MANUAL_FIXTURES')
+              s = sub(s,
+                      "out.manual = dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }));",
+                      "out.manual = [...(MANUAL_FIXTURES[date] || []), ...dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }))];",
+                      'api manual merge')
+              p.write_text(s, encoding='utf-8')
+              print('api/tv.js patched')
+          PY
+          git config user.name "ysm-site-bot"
+          git config user.email "ysm-site-bot@users.noreply.github.com"
+          git add api/tv.js
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "tv: same Super Cup channels from api/tv.js, the file the Node server serves" && git push; fi
