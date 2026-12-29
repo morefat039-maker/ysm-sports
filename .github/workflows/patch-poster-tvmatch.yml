@@ -1,0 +1,38 @@
+name: patch-poster-tvmatch
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-poster-tvmatch.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('poster/index.html')
+          s = p.read_text(encoding='utf-8')
+          if 'fo=best(' in s:
+              print('already patched')
+              raise SystemExit(0)
+          a = ",o=best(tv.overrides||[],hn,an);"
+          b = ",o=best(tv.overrides||[],hn,an),fo=best((tv.overrides||[]).filter(function(x){return x&&x.force&&(x.ch||x.co);}),hn,an);"
+          c = "const ch=(o&&o.ch)||"
+          d = "const ch=(fo&&fo.ch)||(o&&o.ch)||"
+          e = "const co=(o&&o.co)||(k&&k.co)||(y&&y.co)||'';"
+          f = "const co=(fo?(fo.co||''):((o&&o.co)||(k&&k.co)||(y&&y.co)||''));"
+          assert s.count(a) == 1, ('a', s.count(a))
+          assert s.count(c) == 1, ('c', s.count(c))
+          assert s.count(e) == 1, ('e', s.count(e))
+          s = s.replace(a, b).replace(c, d).replace(e, f)
+          p.write_text(s, encoding='utf-8')
+          print('patched')
+          PY
+          git config user.name "ysm-site-bot"
+          git config user.email "ysm-site-bot@users.noreply.github.com"
+          git add poster/index.html
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "poster: forced channel rows win so the الرياضية logo shows on Moroccan matches" && git push; fi
