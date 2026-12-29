@@ -4,7 +4,8 @@ const dec = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"'
 // A commentator name the user permanently excluded (16 Dec). Whatever a source prints, it must
 // never reach a row: drop that commentator and keep the channel.
 const BANNED_CO = /الطيب/;
-const cleanCo = s => (BANNED_CO.test(String(s || '')) ? '' : s);
+const PLACEHOLDER_CO = /^(?:يحدد لاحق|لم يحدد|غير محدد|لم يعرف|tbd|tba|to be (?:announced|determined)|[-—–?]+)/i;
+const cleanCo = s => { const t = String(s || '').trim(); if (!t) return ''; if (BANNED_CO.test(t)) return ''; if (PLACEHOLDER_CO.test(t)) return ''; return s; };
 async function get(u) { let err; for (let i = 0; i < 3; i++) { try { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 7000); const r = await fetch(u, { headers: { 'user-agent': UA, 'accept-language': 'ar' }, signal: ac.signal }); clearTimeout(to); if (!r.ok) throw new Error(u + ' ' + r.status); return await r.text(); } catch (e) { err = e; await new Promise(r => setTimeout(r, 400)); } } throw err; }
 
 // User-forwarded confirmed data (from official-style posts the user sends).
