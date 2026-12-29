@@ -1,0 +1,20 @@
+name: patch-arryadia
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-arryadia.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          python3 .github/scripts/patch_arryadia.py
+          git config user.name "ysm-site-bot"
+          git config user.email "ysm-site-bot@users.noreply.github.com"
+          git add index.html poster/index.html
+          git commit -m "channels: cache-bust the arryadia logo url (v=2)"
+          git push
