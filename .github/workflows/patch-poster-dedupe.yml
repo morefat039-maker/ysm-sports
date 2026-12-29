@@ -1,0 +1,32 @@
+name: patch-poster-dedupe
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-poster-dedupe.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('poster/index.html')
+          s = p.read_text(encoding='utf-8')
+          a = "const __all=LO.concat(LC,__mc);"
+          b = "const __all=[...new Set(LO.concat(LC,__mc))];"
+          if b in s:
+              print('already patched')
+              raise SystemExit(0)
+          assert s.count(a) == 1, ('a', s.count(a))
+          s = s.replace(a, b)
+          p.write_text(s, encoding='utf-8')
+          print('patched')
+          PY
+          git config user.name "ysm-site-bot"
+          git config user.email "ysm-site-bot@users.noreply.github.com"
+          git add poster/index.html
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "poster: stop the Moroccan league block repeating in the match list" && git push; fi
