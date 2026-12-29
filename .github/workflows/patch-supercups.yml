@@ -1,0 +1,112 @@
+name: patch-supercups
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-supercups.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          #!/usr/bin/env python3
+          """Add the Turkish Super Cup and the Spanish Super Cup to the results page and the poster maker."""
+          from pathlib import Path
+
+
+          def sub(s, a, b, tag):
+              n = s.count(a)
+              assert n == 1, (tag, n)
+              return s.replace(a, b)
+
+
+          MARK = '557,560,82,15'
+
+          # ---------------------------------------------------------------- results page
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          if MARK in s:
+              print('index.html already patched')
+          else:
+              s = sub(s, '80,1,98,557,560],xd=', '80,1,98,557,560,82,15],xd=', 'index xv')
+              s = sub(s, 'xdc=[37,8496,8094],Fo=',
+                      'xdc=[37,8496,8094],CN={82:"كأس السوبر التركي"},Fo=', 'index CN')
+              s = sub(s, 'n[i.id]={name:i.name,logo:Sg(i.id,i.imageVersion)}',
+                      'n[i.id]={name:CN[i.id]||i.name,logo:Sg(i.id,i.imageVersion)}', 'index comp name')
+              s = sub(s, 'logo:(q.league==="الدوري المغربي"?Sg(557,4):"")',
+                      'logo:(q.league==="الدوري المغربي"?Sg(557,4):(q.league==="كأس السوبر الإسباني"?Sg(15,4):""))',
+                      'index manual comp logo')
+              s = sub(s, '__MC={"بالميراس":',
+                      '__MC={"برشلونة":[132,9],"أتلتيكو مدريد":[134,11],"ريال مدريد":[131,10],"ريال سوسييداد":[154,11],"بالميراس":',
+                      'index __MC')
+              p.write_text(s, encoding='utf-8')
+              print('index.html patched')
+
+          # ---------------------------------------------------------------- poster maker
+          p = Path('poster/index.html')
+          s = p.read_text(encoding='utf-8')
+          if MARK in s:
+              print('poster/index.html already patched')
+          else:
+              s = sub(s,
+                      'const LO=[572,573,7685,552,624,627,7,9,11,13,17,20,25,35,649,57,73,78,623,568,8400,59,23,6164,80,1,98,557,560];',
+                      'const CN={82:"كأس السوبر التركي"};const LO=[572,573,7685,552,624,627,7,9,11,13,17,20,25,35,649,57,73,78,623,568,8400,59,23,6164,80,1,98,557,560,82,15];',
+                      'poster LO')
+              s = sub(s, "const MCL={'m:الدوري المغربي':[557,4]}",
+                      "const MCL={'m:الدوري المغربي':[557,4],'m:كأس السوبر الإسباني':[15,4]}", 'poster MCL')
+              s = sub(s, 'comps:Object.fromEntries((j.competitions||[]).map(c=>[c.id,c]))',
+                      'comps:Object.fromEntries((j.competitions||[]).map(c=>[c.id,CN[c.id]?Object.assign({},c,{name:CN[c.id]}):c]))',
+                      'poster comp name')
+              s = sub(s, "const __MX={'الرجاء البيضاوي':",
+                      "const __MX={'برشلونة':[132,9],'أتلتيكو مدريد':[134,11],'ريال مدريد':[131,10],'ريال سوسييداد':[154,11],'الرجاء البيضاوي':",
+                      'poster __MX')
+              s = sub(s, "const MCR={'بالميراس':",
+                      "const MCR={'برشلونة':[132,9],'أتلتيكو مدريد':[134,11],'ريال مدريد':[131,10],'ريال سوسييداد':[154,11],'بالميراس':",
+                      'poster MCR')
+              p.write_text(s, encoding='utf-8')
+              print('poster/index.html patched')
+
+          # ---------------------------------------------------------------- channel data
+          p = Path('tv.js')
+          s = p.read_text(encoding='utf-8')
+          if 'MANUAL_FIXTURES' in s:
+              print('tv.js already patched')
+          else:
+              s = sub(s, 'const OVERRIDES = {\n', """const OVERRIDES = {
+            // كأس السوبر التركي 2027 (4 فرق، 4-9 يناير) - ON Sport حصريًا في مصر، والقناة الفرعية والمعلق لسه معلنوش
+            '2027-01-04': [
+              { home: 'جلطة سراي', away: 'قونيا سبور', ch: 'ON Sport' },
+            ],
+            '2027-01-05': [
+              { home: 'طرابزون سبور', away: 'فنربخشة', ch: 'ON Sport' },
+            ],
+            // كأس السوبر الإسباني 2027 (إسطنبول، 2-6 فبراير) - MBC في الشرق الأوسط، من غير معلق معلن
+            '2027-02-02': [
+              { home: 'برشلونة', away: 'أتلتيكو مدريد', ch: 'MBC شاهد' },
+            ],
+            '2027-02-03': [
+              { home: 'ريال سوسييداد', away: 'ريال مدريد', ch: 'MBC شاهد' },
+            ],
+          """, 'tv OVERRIDES')
+              s = sub(s, 'module.exports = async (req, res) => {', """// Fixtures that are announced but not in the 365 feed yet (the Super Cups). Same shape as the KV manual
+          // rows; both pages drop a manual row the moment the live feed carries the same match.
+          const MANUAL_FIXTURES = {
+            '2027-02-02': [{ home: 'برشلونة', away: 'أتلتيكو مدريد', league: 'كأس السوبر الإسباني', time: '2027-02-02T21:00:00+02:00' }],
+            '2027-02-03': [{ home: 'ريال سوسييداد', away: 'ريال مدريد', league: 'كأس السوبر الإسباني', time: '2027-02-03T21:00:00+02:00' }],
+          };
+          module.exports = async (req, res) => {""", 'tv MANUAL_FIXTURES')
+              s = sub(s,
+                      "out.manual = dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }));",
+                      "out.manual = [...(MANUAL_FIXTURES[date] || []), ...dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }))];",
+                      'tv manual merge')
+              p.write_text(s, encoding='utf-8')
+              print('tv.js patched')
+          PY
+          git config user.name "ysm-site-bot"
+          git config user.email "ysm-site-bot@users.noreply.github.com"
+          git add index.html poster/index.html tv.js
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "leagues: add the Turkish Super Cup and the Spanish Super Cup to the results page and the poster maker" && git push; fi
