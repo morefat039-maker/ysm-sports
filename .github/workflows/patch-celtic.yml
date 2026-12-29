@@ -1,0 +1,73 @@
+name: patch-celtic
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-celtic.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          def sub(s, a, b, tag):
+              n = s.count(a)
+              if n != 1:
+                  sys.exit(tag + ': pattern count %d' % n)
+              return s.replace(a, b)
+
+          XD_OLD = 'xd=[4903557,4903560,4876356,4923831,4876357,4923839]'
+          XD_NEW = 'xd=[4903557,4903560,4876356,4923831,4876357,4923839,4741570]'
+          XDC_OLD = 'xdc=[37,8496,8094]'
+          XDC_NEW = 'xdc=[37,8496,8094,61]'
+          LD_OLD = 'const LD=[4903557,4903560,4876356,4923831,4876357,4923839]'
+          LD_NEW = 'const LD=[4903557,4903560,4876356,4923831,4876357,4923839,4741570]'
+          LC_OLD = 'const LC=[37,8496,8094]'
+          LC_NEW = 'const LC=[37,8496,8094,61]'
+          OV_MARK = 'const OVERRIDES = {\n'
+          OV_NEW = (
+              'const OVERRIDES = {\n'
+              "  // دندي يونايتد × سيلتك - الدوري الأسكتلندي الجولة 21، الأربعاء 30 ديسمبر 2026.\n"
+              "  // من صورة رادار كورة اللي بعتها: الشارقة الرياضية، والمعلق سالم السالمي.\n"
+              "  '2026-12-30': [\n"
+              "    { force: true, home: 'دندي يونايتد', away: 'سيلتك', ch: 'الشارقة الرياضية', co: 'سالم السالمي' },\n"
+              '  ],\n'
+          )
+
+          def patch(path, pairs):
+              p = Path(path)
+              t = p.read_text(encoding='utf-8')
+              orig = t
+              for a, b, tag in pairs:
+                  if b in t and a not in t:
+                      print('already there:', tag)
+                      continue
+                  t = sub(t, a, b, tag)
+              if t != orig:
+                  p.write_text(t, encoding='utf-8')
+                  print('patched', path)
+              else:
+                  print('unchanged', path)
+
+          patch('index.html', [(XD_OLD, XD_NEW, 'results xd'), (XDC_OLD, XDC_NEW, 'results xdc')])
+          patch('poster/index.html', [(LD_OLD, LD_NEW, 'poster LD'), (LC_OLD, LC_NEW, 'poster LC')])
+          for f in ('api/tv.js', 'tv.js'):
+              p = Path(f)
+              t = p.read_text(encoding='utf-8')
+              if "'2026-12-30'" in t:
+                  print('already there:', f, 'overrides')
+                  continue
+              t = sub(t, OV_MARK, OV_NEW, f + ' overrides')
+              p.write_text(t, encoding='utf-8')
+              print('patched', f)
+          PY
+          git config user.name "ysm-site-bot"
+          git config user.email "ysm-site-bot@users.noreply.github.com"
+          git add index.html poster/index.html tv.js api/tv.js
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "scottish: Dundee United v Celtic on the results page and the poster maker, with its channel and commentator" && git push; fi
