@@ -1,0 +1,33 @@
+name: patch-celtic-poster-logo
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-celtic2.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('poster/index.html')
+          t = p.read_text(encoding='utf-8')
+          old = 'const CHD={'
+          new = 'const CHD={"sharjah":"/ch/sharjah.png",'
+          if new in t:
+              print('already there')
+          else:
+              n = t.count(old)
+              if n != 1:
+                  raise SystemExit('pattern count %d' % n)
+              p.write_text(t.replace(old, new), encoding='utf-8')
+              print('patched poster/index.html')
+          PY
+          git config user.name "ysm-site-bot"
+          git config user.email "ysm-site-bot@users.noreply.github.com"
+          git add poster/index.html
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "poster: draw the Sharjah Sports logo, the channel the Scottish league is on" && git push; fi
