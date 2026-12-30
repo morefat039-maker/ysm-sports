@@ -1043,7 +1043,7 @@ async function drawDay(){W=1080;H=1350;
  let y=HEAD;
  lgs.forEach(cid=>{const rs=rows.filter(r=>r.cid===cid);const f=rs[0];
   x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.roundRect(40,y+10,W-80,LG-30,22);x.fill();
-  if(f.ll){const lm=pill?44:70;const [w,hh]=fit(f.ll,lm,lm);x.drawImage(f.ll,W-90-w/2-0,y+10+(LG-30)/2-hh/2,w,hh);}
+  if(f.ll){const lm=pill?44:70;const wd=f.ll.width/f.ll.height>2.2;const [w,hh]=fit(f.ll,wd?lm*3:lm,lm);const ly=y+10+(LG-30)/2-hh/2;if(wd){x.save();x.fillStyle='#14181d';x.beginPath();x.roundRect(W-90-w/2-6,ly-3,w+12,hh+6,5);x.fill();x.restore();}x.drawImage(f.ll,W-90-w/2-0,ly,w,hh);}
   T(f.cn,W-140,y+10+(LG-30)/2,pill?38:44,{al:'right',max:700});y+=LG;
   rs.forEach(r=>{const cy=y+50;
    if(pill){pillRow(x,T,r,y);}else{
@@ -1157,7 +1157,7 @@ function drawWeek(days,from,to){
    const ph=gr.rows.length*RH;
    const lgd=x.createLinearGradient(x0,0,x1,0);lgd.addColorStop(0,'#2a6fc4');lgd.addColorStop(1,'#3f97ea');
    x.fillStyle=lgd;x.beginPath();x.roundRect(x0,y2,x1-x0,LB,[8,8,0,0]);x.fill();
-   if(gr.ll){const f=fit(gr.ll,15,15);x.drawImage(gr.ll,x0+14,y2+LB/2-f[1]/2,f[0],f[1]);}
+   if(gr.ll){const wd=gr.ll.width/gr.ll.height>2.2;const f=fit(gr.ll,wd?48:15,15);if(wd){x.save();x.fillStyle='#14181d';x.beginPath();x.roundRect(x0+14-3,y2+LB/2-f[1]/2-2,f[0]+6,f[1]+4,3);x.fill();x.restore();}x.drawImage(gr.ll,x0+14,y2+LB/2-f[1]/2,f[0],f[1]);}
    txtAt(x,gr.cn||'',x1-16,y2+LB/2+1,14,{al:'right',w:800,c:'#fff',max:520});
    x.fillStyle='#fff';x.beginPath();x.roundRect(x0,y2+LB,x1-x0,ph,[0,0,8,8]);x.fill();
    const pp0=0,pp1=350;
