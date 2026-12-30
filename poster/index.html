@@ -864,7 +864,7 @@ async function drawRows(rows){
  lgs.forEach(cid=>{const rs=rows.filter(r=>r.cid===cid),f=rs[0],acc=PAL[li++%PAL.length];
   x.save();x.fillStyle=WB?'rgba(10,110,60,.10)':'rgba(16,60,38,.6)';x.strokeStyle=WB?'rgba(10,110,60,.30)':'rgba(60,200,120,.35)';x.lineWidth=1.5;x.beginPath();x.roundRect(24,y,912,LH,12);x.fill();x.stroke();x.restore();
   x.fillStyle=acc;x.beginPath();x.roundRect(30,y+11,5,18,2);x.fill();
-  const li2=(cid===553&&CHL.egypttrophy&&CHL.egypttrophy.naturalWidth)?CHL.egypttrophy:(f.lll||f.ll);let nx=916;if(li2){const [w,hh]=fit(li2,34,30);x.drawImage(li2,902-w,y+LH/2-hh/2,w,hh);nx=902-w-10;}
+  const _cup=(cid===553&&CHL.egypttrophy&&CHL.egypttrophy.naturalWidth)?CHL.egypttrophy:null;const li2=_cup||f.lll||f.ll;let nx=916;if(li2){const [w,hh]=_cup?fit(li2,38,32):fit(li2,34,30);x.drawImage(li2,902-w,y+LH/2-hh/2,w,hh);nx=902-w-10;}
   txtAt(x,f.cn,nx,y+LH/2+1,21,{al:'right',max:640,w:800,c:WB?'#0b3d24':'#fff'});
   y+=LH;
   rs.forEach(r=>{const rh=RHr(r),cy=y+rh/2;
@@ -935,7 +935,7 @@ async function drawRowsPlain(rows){
  lgs.forEach(cid=>{const rs=rows.filter(r=>r.cid===cid),f=rs[0],acc=PAL[li++%PAL.length];
   x.save();x.fillStyle='rgba(16,60,38,.6)';x.strokeStyle='rgba(60,200,120,.35)';x.lineWidth=1.5;x.beginPath();x.roundRect(24,y,912,LH,12);x.fill();x.stroke();x.restore();
   x.fillStyle=acc;x.beginPath();x.roundRect(30,y+11,5,18,2);x.fill();
-  const li2=(cid===553&&CHL.egypttrophy&&CHL.egypttrophy.naturalWidth)?CHL.egypttrophy:(f.lll||f.ll);let nx=916;if(li2){const [w,hh]=fit(li2,34,30);x.drawImage(li2,902-w,y+LH/2-hh/2,w,hh);nx=902-w-10;}
+  const _cup=(cid===553&&CHL.egypttrophy&&CHL.egypttrophy.naturalWidth)?CHL.egypttrophy:null;const li2=_cup||f.lll||f.ll;let nx=916;if(li2){const [w,hh]=_cup?fit(li2,38,32):fit(li2,34,30);x.drawImage(li2,902-w,y+LH/2-hh/2,w,hh);nx=902-w-10;}
   txtAt(x,f.cn,nx,y+LH/2+1,21,{al:'right',max:640,w:800});
   y+=LH;
   rs.forEach(r=>{const rh=RHr(r),cy=y+rh/2;
