@@ -379,6 +379,7 @@ function chInfo(s){s=String(s||'');
  if(/ثمانية|thmanyah/i.test(s)){const m=s.match(/(\d)/);return {k:'thmanyah',plate:1,num:m?m[1]:''};}
  if(/دبي الرياضية/.test(s)){const m=s.match(/(\d)/);return {k:'dubai',plate:1,num:m?m[1]:''};}
  if(/apple/i.test(s))return {k:'appletv',plate:1};if(/المغربية|الرياضية المغربية|arryadia/i.test(s))return {k:'arryadia'};
+ if(/العراقية/i.test(s))return {k:'iraqia',plate:1};
  return null;}
 function domCol(im,fb){try{const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(im,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let r=0,g=0,b=0,n=0;for(let p=0;p<d.length;p+=4){const a=d[p+3];if(a<200)continue;const R=d[p],G=d[p+1],B=d[p+2];const mx=Math.max(R,G,B),mn=Math.min(R,G,B);if(mx>235&&mn>215)continue;if(mx<50)continue;if(mx-mn<45)continue;const w=(mx-mn);r+=R*w;g+=G*w;b+=B*w;n+=w;}if(!n)return fb.length?fb:[150,20,40];return [r/n,g/n,b/n].map(Math.round);}catch(e){return Array.isArray(fb)?fb:[150,20,40];}}
 const rgbs=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a==null?1:a})`;
@@ -653,7 +654,7 @@ function bodyLay(){
  }
 }
 async function draw(){
- try{const _im=bgImgs['ysmlogo'];if(S.bgKey==='ysmlogo'&&_im&&_im.naturalWidth){if(cv.width!==_im.naturalWidth||cv.height!==_im.naturalHeight){cv.width=_im.naturalWidth;cv.height=_im.naturalHeight;}W=cv.width;H=cv.height;}else{if(cv.width!==1080||cv.height!==1350){cv.width=1080;cv.height=1350;}W=1080;H=1350;}}catch(e){}await CHLP;await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA'),document.fonts.load('200 88px OS'),document.fonts.load('700 225px OS'),document.fonts.load('600 40px OS'),document.fonts.load('700 40px OS'),document.fonts.load('500 20px OS')]);if(!ylogoImg)ylogoImg=await load($('ylogo').src);
+ try{const _im=bgImgs['ysmlogo'];if(S.bgKey==='ysmlogo'&&_im&&_im.naturalWidth){if(cv.width!==_im.naturalWidth||cv.height!==_im.naturalHeight){cv.width=_im.naturalWidth;cv.height=_im.naturalHeight;}W=cv.width;H=cv.height;}else{if(cv.width!==1080||cv.height!==1350){cv.width=1080;cv.height=1350;}W=1080;H=1350;}}catch(e){}await CHLP;try{await CHXP;}catch(e){}await Promise.all([document.fonts.load('italic 900 100px PF'),document.fonts.load('800 40px CA'),document.fonts.load('200 88px OS'),document.fonts.load('700 225px OS'),document.fonts.load('600 40px OS'),document.fonts.load('700 40px OS'),document.fonts.load('500 20px OS')]);if(!ylogoImg)ylogoImg=await load($('ylogo').src);
  ctx.clearRect(0,0,W,H);bgFor(ctx,H);if(S.lay===11){const g1=ctx.createLinearGradient(0,0,0,H*.30);g1.addColorStop(0,'rgba(0,0,0,.45)');g1.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g1;ctx.fillRect(0,0,W,H*.30);const g2=ctx.createLinearGradient(0,H*.78,0,H);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g2;ctx.fillRect(0,H*.78,W,H*.22);}
  if(!(S.lay===10&&S.bgKey==='uclcrowd')&&S.lay!==13){const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
  // players behind the text/crests
