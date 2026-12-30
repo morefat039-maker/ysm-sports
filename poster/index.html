@@ -598,7 +598,7 @@ function bodyLay(){
    const full=nat+tr*(ch.length-1);ctx.fillStyle=col;ctx.textAlign='left';ctx.textBaseline='middle';ctx.direction='ltr';
    ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=14;ctx.shadowOffsetY=2;
    let x=left?cx:cx-full/2;for(const c of ch){ctx.fillText(c,x,y);x+=ctx.measureText(c).width+tr;}ctx.restore();};
-  if(S.ll){const t=trimImg(S.ll)||S.ll;const [w,h]=fit(t,104,104);ctx.drawImage(t,W/2-w/2,72,w,h);}
+  if(S.ll){const t=trimImg(S.ll)||S.ll;const [w,h]=fit(t,t.width/t.height>2.2?280:104,104);ctx.drawImage(t,W/2-w/2,72,w,h);}
   const cn=(S.cmp||'').toUpperCase();if(cn)LS(cn,W/2,205,30,'#fff',600,420);
   const cy=352,cs=176,gap=120;const ims=[S.hl,S.al].filter(Boolean);const dims=ims.map(im=>fit(im,cs,cs));
   const total=dims.reduce((a,d)=>a+d[0],0)+gap*(dims.length-1);let x=W/2-total/2;
@@ -615,7 +615,7 @@ function bodyLay(){
   const AR=/[\u0600-\u06FF]/;
   const SP=(t,cx,y,size,col,wt,maxw,ls)=>{if(!t)return;ctx.save();ctx.font=`${wt||700} ${size}px OS`;const ch=[...t];let nat=0;for(const c of ch)nat+=ctx.measureText(c).width;let sp=ch.length>1?Math.max(0,Math.min(ls==null?size*.1:ls,(maxw-nat)/(ch.length-1))):0;const full=nat+sp*(ch.length-1);ctx.fillStyle=col;ctx.textAlign='left';ctx.textBaseline='middle';ctx.direction='ltr';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=14;ctx.shadowOffsetY=2;let x=cx-full/2;for(const c of ch){ctx.fillText(c,x,y);x+=ctx.measureText(c).width+sp;}ctx.restore();};
   // competition mark + competition line
-  if(S.ll){const t=trimImg(S.ll)||S.ll;const [w,h]=fit(t,148,148);ctx.save();
+  if(S.ll){const t=trimImg(S.ll)||S.ll;const [w,h]=fit(t,t.width/t.height>2.2?320:148,148);ctx.save();
    const rg=ctx.createRadialGradient(W/2,126,10,W/2,126,175);rg.addColorStop(0,'rgba(255,255,255,.26)');rg.addColorStop(.55,'rgba(255,255,255,.10)');rg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=rg;ctx.fillRect(W/2-195,0,390,255);
    // light treatment: knock the league mark to a white silhouette so any logo reads on the dark background
    try{ctx.filter='brightness(0) invert(1)';}catch(e){}
@@ -659,7 +659,7 @@ async function draw(){
  if(!(S.lay===10&&S.bgKey==='uclcrowd')&&S.lay!==13){const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
  // players behind the text/crests
  S.players.forEach(p=>{if(p.back)drawP(p);});
- if(S.ll&&S.bgKey!=='ysmlogo'&&S.lay!==10&&S.lay!==11&&S.lay!==12&&S.lay!==13){const [w,h]=fit(S.ll,200,130);ctx.drawImage(S.ll,W/2-w/2,36+(130-h)/2,w,h);}
+ if(S.ll&&S.bgKey!=='ysmlogo'&&S.lay!==10&&S.lay!==11&&S.lay!==12&&S.lay!==13){const [w,h]=fit(S.ll,S.ll.width/S.ll.height>2.2?340:200,130);ctx.drawImage(S.ll,W/2-w/2,36+(130-h)/2,w,h);}
  // title
  if(S.lay!==8&&S.lay!==9&&S.lay!==10&&S.lay!==11&&S.lay!==12&&S.lay!==13&&S.bgKey!=='ysmlogo')titleAt(ctx,'MATCH DAY',W/2,262,150);
  bodyLay();
