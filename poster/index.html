@@ -1107,7 +1107,7 @@ async function genWeek(){
   $('cv2').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){$('rows').innerHTML='<p class="note">حصلت مشكلة في تجهيز البوستر، جرب تاني.</p>';mk.textContent='جهّز بوستر اليوم';}
 }
-const CHX={shasha:'/ch/shasha.png',mbc1:'/ch/mbc1.png',onsport:'/ch/onsport.png?v=3',alkassm:'/ch/alkass.png',thmanyah:'/ch/thmanyah.png',bein:'/ch/bein.png',sporttv:'/ch/sporttv.png',iraqia:'/ch/iraqia.png',starzb:'/ch/starz.png',egypttrophy:'/logo/egyptcup-trophy.png?v=2',onsportu:'/ch/onsport_user.png?v=3',onsportmaxu:'/ch/onsportmax_user.png?v=3',onsportplusu:'/ch/onsportplus_user.png?v=3'};
+const CHX={shasha:'/ch/shasha.png',mbc1:'/ch/mbc1.png',onsport:'/ch/onsport.png?v=4',alkassm:'/ch/alkass.png',thmanyah:'/ch/thmanyah.png',bein:'/ch/bein.png',sporttv:'/ch/sporttv.png',iraqia:'/ch/iraqia.png',starzb:'/ch/starz.png',egypttrophy:'/logo/egyptcup-trophy.png?v=2',onsportu:'/ch/onsport_user.png?v=4',onsportmaxu:'/ch/onsportmax_user.png?v=4',onsportplusu:'/ch/onsportplus_user.png?v=4'};
 const CHXP=Promise.all(Object.keys(CHX).map(k=>new Promise(res=>{const i=new Image();i.onload=()=>{CHL[k]=i;res();};i.onerror=res;i.src=CHX[k];})));
 function chMark(s){s=String(s||'').trim();if(!s)return null;
  if(/bein/i.test(s)){const m=s.match(/(\d)/);if(/xtra|extra/i.test(s))return {img:CHL.bein_extra||CHL.bein,num:m?m[1]:''};const k=m?('bein'+m[1]):'';if(k&&CHL[k]&&CHL[k].naturalWidth)return {img:CHL[k],num:''};return {img:CHL.bein,num:m?m[1]:''};}
