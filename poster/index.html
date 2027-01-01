@@ -300,6 +300,35 @@ function bgAuto(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0
 function bgPhoto(i){const s=Math.max(W/i.width,H/i.height);const w=i.width*s,h=i.height*s;ctx.drawImage(i,(W-w)/2,(H-h)/2,w,h);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(0,0,W,H);
  let g=ctx.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'rgba(120,10,30,0)');g.addColorStop(1,'rgba(150,20,40,.55)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
 function fit(i,mw,mh){const s=Math.min(mw/i.width,mh/i.height);return [i.width*s,i.height*s];}
+const _trimC=new WeakMap();
+function trimImg(im){try{
+ if(!im||!im.width)return im;
+ if(_trimC.has(im))return _trimC.get(im);
+ const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+ const g=c.getContext('2d');g.drawImage(im,0,0);
+ const d=g.getImageData(0,0,c.width,c.height).data;
+ let x0=c.width,y0=c.height,x1=-1,y1=-1;
+ for(let y=0;y<c.height;y++){for(let x=0;x<c.width;x++){if(d[(y*c.width+x)*4+3]>12){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}}
+ if(x1<0){_trimC.set(im,im);return im;}
+ const w=x1-x0+1,h=y1-y0+1;
+ const o=document.createElement('canvas');o.width=w;o.height=h;
+ o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);
+ _trimC.set(im,o);return o;
+}catch(e){return im;}}
+const _lightC=new WeakMap();
+function isLightCrest(im){try{
+ if(!im||!im.width)return false;
+ if(_lightC.has(im))return _lightC.get(im);
+ const t=trimImg(im);
+ const c=document.createElement('canvas');c.width=Math.min(40,t.width);c.height=Math.min(40,t.height);
+ const g=c.getContext('2d');g.drawImage(t,0,0,c.width,c.height);
+ const d=g.getImageData(0,0,c.width,c.height).data;let s=0,n=0;
+ for(let p=0;p<d.length;p+=4){if(d[p+3]<40)continue;s+=(0.2126*d[p]+0.7152*d[p+1]+0.0722*d[p+2])/255;n++;}
+ const r=n>0&&(s/n)>0.78;_lightC.set(im,r);return r;
+}catch(e){return false;}}
+function crestAt(x,im,cx,cy,box,plate){if(!im)return;const t=trimImg(im);const f=fit(t,box,box);
+ if(plate){x.save();x.fillStyle='#ffffff';x.strokeStyle='rgba(16,41,74,.20)';x.lineWidth=1;x.beginPath();x.roundRect(cx-f[0]/2-3,cy-f[1]/2-3,f[0]+6,f[1]+6,5);x.fill();x.stroke();x.restore();}
+ x.drawImage(t,cx-f[0]/2,cy-f[1]/2,f[0],f[1]);}
 function mainComp(mask,w,h,thr){const n=w*h,lab=new Int32Array(n).fill(-1);let best=-1,bestN=0,lc=0;const stack=[];
  for(let i=0;i<n;i++){if(lab[i]>=0||mask[i]<=thr)continue;let cnt=0;stack.length=0;stack.push(i);lab[i]=lc;
   while(stack.length){const j=stack.pop();cnt++;const x=j%w,y=(j/w)|0;
@@ -874,14 +903,14 @@ async function drawRows(rows){
    if(!WB){x.fillStyle='rgba(8,70,40,.9)';x.strokeStyle='rgba(60,200,120,.6)';x.lineWidth=1.2;x.beginPath();x.roundRect(TMX-pw/2,cy-16,pw,32,8);x.fill();x.stroke();}x.restore();
    txtAt(x,r.tm,TMX,cy+1,20,{dir:'ltr',w:800,c:WB?'#0b3d24':'#5cf0a0',max:pw-10});
    if(RS){
-     if(r.hl){const [w,hh]=fit(r.hl,44,44);x.drawImage(r.hl,892-w/2,cy-hh/2,w,hh);}
+     if(r.hl){crestAt(x,r.hl,892,cy,44,WB&&isLightCrest(r.hl));}
      txtAt(x,r.hn,866,cy+1,26,{al:'right',max:260,c:WB?'#10241a':'#fff'});
-     if(r.al){const [w,hh]=fit(r.al,44,44);x.drawImage(r.al,68-w/2,cy-hh/2,w,hh);}
+     if(r.al){crestAt(x,r.al,68,cy,44,WB&&isLightCrest(r.al));}
      txtAt(x,r.an,94,cy+1,26,{al:'left',max:260,c:WB?'#10241a':'#fff'});
    }else{
-   if(r.hl){const [w,hh]=fit(r.hl,32,32);x.drawImage(r.hl,866-w/2,cy-hh/2,w,hh);}
+   if(r.hl){crestAt(x,r.hl,866,cy,32,WB&&isLightCrest(r.hl));}
    txtAt(x,r.hn,844,cy+1,20,{al:'right',max:130,c:WB?'#10241a':'#fff'});
-   if(r.al){const [w,hh]=fit(r.al,32,32);x.drawImage(r.al,566-w/2,cy-hh/2,w,hh);}
+   if(r.al){crestAt(x,r.al,566,cy,32,WB&&isLightCrest(r.al));}
    txtAt(x,r.an,544,cy+1,20,{al:'right',max:130,c:WB?'#10241a':'#fff'});
    }
    {
