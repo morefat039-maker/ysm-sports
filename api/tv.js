@@ -372,7 +372,7 @@ module.exports = async (req, res) => {
   out.overrides = mergedOv.map(o => { const r = { home: o.home, away: o.away, ch: o.ch || '', co: o.co || '' }; if (o.force) r.force = true; if (Array.isArray(o.more) && o.more.length) r.more = o.more.map(x => ({ ch: x.ch || '', co: x.co || '' })); return r; });
   out.manual = [...(MANUAL_FIXTURES[date] || []), ...dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }))];
   // Fixtures the user wants off the site entirely (feeds, overrides and manual rows alike).
-  const BLOCKED_FIXTURES = [['الكويت', 'التضامن']];
+  const BLOCKED_FIXTURES = [['الكويت', 'التضامن'], ['سيلتا فيجو', 'ديبورتيفو ألافيس']];
   try {
     const blocked = (h, a) => BLOCKED_FIXTURES.some(([bh, ba]) => nk(h) === nk(bh) && nk(a) === nk(ba));
     out.kooora = out.kooora.filter(r => !blocked(r.home, r.away));
