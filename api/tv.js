@@ -373,7 +373,7 @@ module.exports = async (req, res) => {
   out.manual = [...(MANUAL_FIXTURES[date] || []), ...dyn.filter(o => o.manual && o.manual.league && o.manual.time).map(o => ({ home: o.home, away: o.away, league: o.manual.league, time: o.manual.time }))];
   // Fixtures the user wants off the site entirely (feeds, overrides and manual rows alike).
   const BLOCKED_FIXTURES = [['الكويت', 'التضامن'], ['سيلتا فيجو', 'ديبورتيفو ألافيس']];
-  const BLOCKED_FEEDS_ONLY = [['تشيلسي', 'نيوكاسل يونايتد']];
+  const BLOCKED_FEEDS_ONLY = [['تشيلسي', 'نيوكاسل يونايتد'], ['الظفرة', 'عجمان']];
   try {
     const blocked = (h, a) => BLOCKED_FIXTURES.some(([bh, ba]) => nk(h) === nk(bh) && nk(a) === nk(ba));
     const blockedFeed = (h, a) => blocked(h, a) || BLOCKED_FEEDS_ONLY.some(([bh, ba]) => nk(h) === nk(bh) && nk(a) === nk(ba));
