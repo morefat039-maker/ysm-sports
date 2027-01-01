@@ -925,7 +925,6 @@ async function drawRows(rows){
      const co=(l.co&&l.co.trim()&&l.co.trim()!=='-')?l.co.trim():'';
      if(im)_items.push({im:im,k:k});
      if(!im&&l.ch)_items.push({t:l.ch});
-     if(im&&k==='thmanyah'){const _d=String(l.ch||'').match(/(\d)/);if(_d)_items.push({t:_d[1],num:1});}
      if(co)_items.push({t:'المعلق: '+co});
    });
    if(!_items.length)return;
