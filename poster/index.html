@@ -324,10 +324,10 @@ function isLightCrest(im){try{
  const g=c.getContext('2d');g.drawImage(t,0,0,c.width,c.height);
  const d=g.getImageData(0,0,c.width,c.height).data;let s=0,n=0;
  for(let p=0;p<d.length;p+=4){if(d[p+3]<40)continue;s+=(0.2126*d[p]+0.7152*d[p+1]+0.0722*d[p+2])/255;n++;}
- const r=n>0&&(s/n)>0.78;_lightC.set(im,r);return r;
+ const r=n>0&&(s/n)>0.70;_lightC.set(im,r);return r;
 }catch(e){return false;}}
 function crestAt(x,im,cx,cy,box,plate){if(!im)return;const t=trimImg(im);const f=fit(t,box,box);
- if(plate){x.save();x.fillStyle='#ffffff';x.strokeStyle='rgba(16,41,74,.20)';x.lineWidth=1;x.beginPath();x.roundRect(cx-f[0]/2-3,cy-f[1]/2-3,f[0]+6,f[1]+6,5);x.fill();x.stroke();x.restore();}
+ if(plate){x.save();x.shadowColor='rgba(16,41,74,.45)';x.shadowBlur=7;x.drawImage(t,cx-f[0]/2,cy-f[1]/2,f[0],f[1]);x.restore();return;}
  x.drawImage(t,cx-f[0]/2,cy-f[1]/2,f[0],f[1]);}
 function mainComp(mask,w,h,thr){const n=w*h,lab=new Int32Array(n).fill(-1);let best=-1,bestN=0,lc=0;const stack=[];
  for(let i=0;i<n;i++){if(lab[i]>=0||mask[i]<=thr)continue;let cnt=0;stack.length=0;stack.push(i);lab[i]=lc;
